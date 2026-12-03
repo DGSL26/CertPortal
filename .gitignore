@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+database.db
+database.db-*
+uploads/
+completed/
+*.log
+machines.csv

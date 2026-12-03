@@ -1,0 +1,175 @@
+body { 
+  font-family: 'Segoe UI', sans-serif; 
+  background: #f0f4f8; 
+  margin: 0; 
+  padding: 0; 
+}
+
+nav { 
+  background: linear-gradient(90deg,#1e3d7b,#3a5ca8); 
+  padding: 15px; 
+  color: #fff; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  position: sticky;   /* Makes the header stay visible */
+  top: 0;             /* Stick to the top of the page */
+  z-index: 1000;      /* Ensure it stays above content */
+}
+
+nav .tabs a { 
+  color: #fff; 
+  text-decoration: none; 
+  margin-right: 15px; 
+  padding: 8px 12px; 
+  border-radius: 8px; 
+  transition: 0.3s; 
+}
+
+nav .tabs a:hover { 
+  background: rgba(255,255,255,0.2); 
+}
+
+.container { 
+  max-width: 1200px; 
+  width: 90%; 
+  margin: 20px auto; 
+  background: #fff; 
+  border-radius: 12px; 
+  padding: 25px; 
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1); 
+}
+
+h2 { 
+  color: #1e3d7b; 
+  text-align: center; 
+  margin-bottom: 20px; 
+}
+
+.btn { 
+  background: #1e3d7b; 
+  color: #fff; 
+  padding: 8px 16px; 
+  border-radius: 8px; 
+  text-decoration: none; 
+  margin: 0 5px; 
+  transition: 0.3s; 
+  display: inline-block; 
+}
+
+.btn:hover { 
+  background: #3a5ca8; 
+}
+
+.btn-small { 
+  padding: 5px 10px; 
+  margin: 0 2px; 
+  border-radius: 5px; 
+  text-decoration: none; 
+  color: #fff; 
+  background-color: #007BFF; 
+}
+
+.btn-small.delete { 
+  background-color: #dc3545; 
+}
+
+.btn-small:hover { 
+  opacity: 0.85; 
+}
+
+table { 
+  width: 100%; 
+  border-collapse: collapse; 
+  margin-top: 15px; 
+}
+
+table th, table td { 
+  border: 1px solid #ddd; 
+  padding: 12px; 
+  text-align: center; 
+  border-radius: 6px; 
+}
+
+table th { 
+  background: #1e3d7b; 
+  color: #fff; 
+}
+
+tr:nth-child(even) { 
+  background: #f9f9f9; 
+}
+
+tr:hover { 
+  background: #e0f0ff; 
+}
+
+.badge { 
+  padding: 5px 10px; 
+  border-radius: 12px; 
+  font-weight: bold; 
+  color: #fff; 
+  display: inline-block; 
+}
+
+.badge.orange { 
+  background: #ffa500; 
+}
+
+.badge.red { 
+  background: #dc3545; 
+}
+
+.badge.default { 
+  background: #000; 
+}
+
+#searchInput { 
+  width: 250px; 
+  padding: 6px 10px; 
+  border-radius: 8px; 
+  border: 1px solid #ccc; 
+  margin-bottom: 10px; 
+}
+
+.version { 
+  text-align: right; 
+  font-size: 0.85em; 
+  color: #555; 
+  margin-top: 15px; 
+}
+
+input, select, button { 
+  padding: 8px; 
+  margin: 6px 0; 
+  border-radius: 6px; 
+  border: 1px solid #ccc; 
+  width: 100%; 
+  box-sizing: border-box; 
+}
+
+button { 
+  background: #1e3d7b; 
+  color: #fff; 
+  border: none; 
+  cursor: pointer; 
+}
+
+button:hover { 
+  background: #3a5ca8; 
+}
+
+/* Notification Bar below top nav */
+.notification-bar {
+  width: 100%;
+  height: 50px;           /* Same height as nav bar */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1em;
+  position: sticky;        /* Stays below the top nav */
+  top: 60px;               /* Adjust to be just below nav */
+  z-index: 999;            /* Ensure it sits above content */
+  color: #fff;             /* Text color */
+  font-weight: bold;
+}

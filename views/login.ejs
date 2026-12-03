@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GA1 Certificates Portal - Login</title><link rel="stylesheet" href="/css/style.css">
+<style>body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:10vh 16px 24px;background:#f5f5f5;box-sizing:border-box}.login-container{background:#fff;padding:30px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.15);width:min(350px,100%);box-sizing:border-box}.login-container input,.login-container button{width:100%;margin:10px 0;padding:10px;border-radius:5px;border:1px solid #ccc;box-sizing:border-box}.login-container button{background:#007BFF;color:white;border:0;cursor:pointer}.error{color:#a30000;background:#fff0f0;padding:10px;border-radius:4px}.version{font-size:.8rem;text-align:center;color:#888;margin-top:10px}</style></head>
+<body><main class="login-container"><h2>GA1 Certificates Login</h2>
+<% if (error === 'access') { %><p class="error">This account has no portal role. Ask an Admin to restore access.</p><% } %><% if (error && error !== 'access') { %><p class="error"><%= error %></p><% } %>
+<% if (acceptInvite) { %>
+  <section id="accept-section"><p id="invite-status">Checking your invitation…</p><form id="accept-form" hidden><label for="new-password">Choose a password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required><button type="submit">Set password and continue</button></form></section>
+  <form id="finish-login" method="POST" action="/login" hidden><input type="hidden" name="email"><input type="hidden" name="password"></form>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (async()=>{
+      const status=document.getElementById('invite-status');
+      const client=window.supabase.createClient(<%- JSON.stringify(supabaseUrl) %>,<%- JSON.stringify(publishableKey) %>);
+      const {data,error}=await client.auth.getSession();
+      if(error||!data.session){status.textContent='This invitation link is invalid or has expired. Ask an Admin to send another invitation.';return;}
+      status.textContent='Welcome, '+data.session.user.email+'. Choose a password to finish setting up your account.';
+      const form=document.getElementById('accept-form');form.hidden=false;
+      form.addEventListener('submit',async event=>{event.preventDefault();const password=document.getElementById('new-password').value;const result=await client.auth.updateUser({password});if(result.error){status.textContent=result.error.message;return;}const login=document.getElementById('finish-login');login.elements.email.value=data.session.user.email;login.elements.password.value=password;login.submit();});
+    })().catch(()=>{document.getElementById('invite-status').textContent='Could not validate the invitation. Please try again or ask an Admin to resend it.';});
+  </script>
+<% } else { %>
+  <form method="POST" action="/login"><label for="email">Email</label><input id="email" type="email" name="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required><button type="submit">Login</button></form>
+<% } %>
+<p class="version">Version: <%= version %></p></main></body></html>
