@@ -1,0 +1,105 @@
+-- GA2 setup for the GitHub Pages portal.
+-- Run this once in the Supabase SQL Editor.
+
+create table if not exists public.ga2_settings (
+  id smallint primary key default 1 check (id = 1),
+  contractor_details text not null default '',
+  examination_address text not null default '',
+  inspector_name text not null default '',
+  signature_data text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.ga2_profiles (
+  machine_row_id text primary key,
+  enabled boolean not null default false,
+  inspection_result text not null default 'Good working order',
+  checklist jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.ga2_settings enable row level security;
+alter table public.ga2_profiles enable row level security;
+
+grant select, insert, update, delete on public.ga2_settings to authenticated;
+grant select, insert, update, delete on public.ga2_profiles to authenticated;
+
+drop policy if exists ga2_settings_editor_read on public.ga2_settings;
+drop policy if exists ga2_settings_editor_insert on public.ga2_settings;
+drop policy if exists ga2_settings_editor_insert_guard on public.ga2_settings;
+drop policy if exists ga2_settings_editor_update on public.ga2_settings;
+drop policy if exists ga2_settings_editor_update_guard on public.ga2_settings;
+drop policy if exists ga2_settings_editor_delete on public.ga2_settings;
+drop policy if exists ga2_settings_editor_delete_guard on public.ga2_settings;
+drop policy if exists ga2_profiles_editor_read on public.ga2_profiles;
+drop policy if exists ga2_profiles_editor_read_guard on public.ga2_profiles;
+drop policy if exists ga2_profiles_editor_insert on public.ga2_profiles;
+drop policy if exists ga2_profiles_editor_insert_guard on public.ga2_profiles;
+drop policy if exists ga2_profiles_editor_update on public.ga2_profiles;
+drop policy if exists ga2_profiles_editor_update_guard on public.ga2_profiles;
+drop policy if exists ga2_profiles_editor_delete on public.ga2_profiles;
+drop policy if exists ga2_profiles_editor_delete_guard on public.ga2_profiles;
+
+create policy ga2_settings_editor_read on public.ga2_settings
+  for select to authenticated
+  using ((select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_settings_editor_read_guard on public.ga2_settings
+  as restrictive for select to public
+  using ((select auth.uid()) is not null and
+         (select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_settings_editor_insert on public.ga2_settings
+  for insert to authenticated
+  with check ((select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_settings_editor_insert_guard on public.ga2_settings
+  as restrictive for insert to public
+  with check ((select auth.uid()) is not null and
+              (select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_settings_editor_update on public.ga2_settings
+  for update to authenticated
+  using ((select public.ga1_portal_role()) in ('admin', 'editor'))
+  with check ((select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_settings_editor_update_guard on public.ga2_settings
+  as restrictive for update to public
+  using ((select auth.uid()) is not null and
+         (select public.ga1_portal_role()) in ('admin', 'editor'))
+  with check ((select auth.uid()) is not null and
+              (select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_settings_editor_delete on public.ga2_settings
+  for delete to authenticated
+  using ((select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_settings_editor_delete_guard on public.ga2_settings
+  as restrictive for delete to public
+  using ((select auth.uid()) is not null and
+         (select public.ga1_portal_role()) in ('admin', 'editor'));
+
+create policy ga2_profiles_editor_read on public.ga2_profiles
+  for select to authenticated
+  using ((select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_profiles_editor_read_guard on public.ga2_profiles
+  as restrictive for select to public
+  using ((select auth.uid()) is not null and
+         (select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_profiles_editor_insert on public.ga2_profiles
+  for insert to authenticated
+  with check ((select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_profiles_editor_insert_guard on public.ga2_profiles
+  as restrictive for insert to public
+  with check ((select auth.uid()) is not null and
+              (select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_profiles_editor_update on public.ga2_profiles
+  for update to authenticated
+  using ((select public.ga1_portal_role()) in ('admin', 'editor'))
+  with check ((select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_profiles_editor_update_guard on public.ga2_profiles
+  as restrictive for update to public
+  using ((select auth.uid()) is not null and
+         (select public.ga1_portal_role()) in ('admin', 'editor'))
+  with check ((select auth.uid()) is not null and
+              (select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_profiles_editor_delete on public.ga2_profiles
+  for delete to authenticated
+  using ((select public.ga1_portal_role()) in ('admin', 'editor'));
+create policy ga2_profiles_editor_delete_guard on public.ga2_profiles
+  as restrictive for delete to public
+  using ((select auth.uid()) is not null and
+         (select public.ga1_portal_role()) in ('admin', 'editor'));

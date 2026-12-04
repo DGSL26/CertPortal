@@ -1,0 +1,26 @@
+GA1 PORTAL GA2 UPDATE
+
+GITHUB PAGES
+1. Open the DGSL26/ga1-portal repository in GitHub.
+2. Choose Add file, then Upload files.
+3. Upload these five app files to the repository ROOT, replacing the existing copies:
+   index.html
+   app.js
+   style.css
+   config.js
+   ga2-form.png
+4. Commit the upload to the main branch. GitHub Pages will publish the update.
+
+SUPABASE
+1. Open GA2_SETUP_SQL.txt in this package, or copy the SQL from the Codex chat.
+2. In Supabase, open SQL Editor, paste the complete SQL, and run it once.
+
+USING GA2
+1. Sign in as an Admin or Editor and open GA2 forms.
+2. Open Shared report details and signature. Fill in the shared fields, draw the inspector signature once, and save.
+3. For each machine that needs a GA2, choose Set up GA2, select every checklist answer, enter the inspection result, tick Include, and save.
+4. Each week, open GA2 forms and select Download GA2 folder for this week.
+5. Read the brief confirmation and choose Confirm and download only after the inspection is complete and the saved answers are current for that week.
+6. Extract the downloaded ZIP and copy its GA2 folder into the current Week NN folder in OneDrive, replacing that week's existing GA2 folder.
+
+The ZIP contains one GA2 PDF for each included machine. Its date is the Monday of the current week, the saved signature is reused after weekly confirmation, and the second equipment row is left blank.
