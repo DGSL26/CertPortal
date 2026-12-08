@@ -167,7 +167,12 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .ga2-pdf-radio input:checked+.ga2-pdf-radio-mark{display:flex}
 .ga2-pdf-radio input:focus-visible+.ga2-pdf-radio-mark{outline:2px solid #257044;outline-offset:1px;border-radius:50%}
 .ga2-pdf-signature-preview{position:absolute;object-fit:contain;pointer-events:none}
-.ga2-pdf-signature-pad{position:absolute;z-index:5;box-sizing:border-box;border:1px dashed rgba(34,90,54,.55);border-radius:3px;background:rgba(255,255,255,.26);touch-action:none;cursor:crosshair}
-.ga2-pdf-signature-hint{position:absolute;z-index:6;left:0;right:0;bottom:2px;text-align:center;color:#58665c;font:10px/1.2 Arial,sans-serif;pointer-events:none}
+.ga2-pdf-signature-pad{position:absolute;z-index:5;box-sizing:border-box;border:1px solid #777;border-radius:0;background:#fff;touch-action:none;cursor:crosshair}
+.ga2-pdf-signature-hint{position:absolute;z-index:6;display:grid;place-items:center;text-align:center;color:#58665c;font:11px/1.2 Arial,sans-serif;pointer-events:none}
+.ga2-setup-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 4px}
+.ga2-signature-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ga2-setup-footer>button[type=submit]{margin-left:auto}
+.ga2-signature-tools button:disabled{opacity:.55;cursor:default}
 .ga2-pdf-loading{padding:28px;text-align:center;color:#59665d}
 .ga2-pdf-error{margin:12px 0}
+@media(max-width:700px){.ga2-setup-footer{align-items:flex-end;flex-direction:column}.ga2-signature-tools{width:100%}.ga2-setup-footer>button[type=submit]{align-self:flex-end}}
