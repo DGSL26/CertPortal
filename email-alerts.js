@@ -76,18 +76,20 @@
       try { detail = (await response.json())?.error?.message || ''; } catch (_) {}
       throw new Error(detail || `Outlook returned ${response.status}.`);
     }
-    status.textContent = `Outlook accepted the alert email for ${recipients.length} recipient${recipients.length === 1 ? '' : 's'}.`;
+    status.textContent = `Outlook accepted the email for ${recipients.length} recipient${recipients.length === 1 ? '' : 's'}.`;
   }
 
   function render(deps) {
     const { db, profile, config, shell, esc, dateInfo, canAdmin } = deps;
-    shell(`<main class="card container"><div class="page-title"><div><h1>Email Alerts</h1><p>Expired and due-soon GA1 certificates</p></div></div><div id="email-alert-notice"></div><div class="email-alert-summary"><div class="email-alert-counts"><strong id="email-alert-total">—</strong><span>certificates included</span><i></i><strong class="expired-count" id="email-alert-expired">—</strong><span>expired</span><i></i><strong class="soon-count" id="email-alert-soon">—</strong><span>due within 30 days</span></div><div class="email-alert-actions">${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}<button class="primary" id="email-alert-send" type="button" disabled>Send alert email</button></div></div><p class="email-alert-send-help">Choose your Outlook account when prompted.</p><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
+    shell(`<main class="card container"><div class="page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div></div><div class="email-recipient-selection"><div class="email-recipient-list-heading"><h2>Send to</h2><span id="email-recipient-selection-count"></span></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></div><div class="email-alert-summary"><div class="email-alert-counts"><strong id="email-alert-total">—</strong><span>certificates included</span><i></i><strong class="expired-count" id="email-alert-expired">—</strong><span>expired</span><i></i><strong class="soon-count" id="email-alert-soon">—</strong><span>due within 30 days</span></div><div class="email-alert-actions">${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}<button class="primary" id="email-alert-send" type="button" disabled>Send email</button></div></div><p class="email-alert-send-help">Choose your Outlook account when prompted.</p><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
     const status = document.getElementById('email-alert-status');
-    const notice = document.getElementById('email-alert-notice');
     const tableBody = document.getElementById('email-alert-rows');
+    const recipientList = document.getElementById('email-alert-recipients');
+    const selectionCount = document.getElementById('email-recipient-selection-count');
     const sendButton = document.getElementById('email-alert-send');
     let rows = [];
     let recipients = [];
+    let selectedRecipients = new Set();
 
     loadSettingsAndRows();
 
@@ -98,13 +100,15 @@
         recipients = Array.isArray(saved.data?.recipient_emails) ? saved.data.recipient_emails : [];
         if (!recipients.length && saved.data?.recipient_email) recipients = [saved.data.recipient_email];
         recipients = normalize(recipients);
+        selectedRecipients = new Set(recipients);
+        drawRecipients();
         rows = await loadRows(db, config, dateInfo);
         drawRows();
         updateSendButton();
-        if (!recipients.length) notice.innerHTML = `<p class="notice">An Admin needs to add email recipients before an alert can be sent.</p>`;
       } catch (error) {
+        recipientList.innerHTML = `<p class="error">${esc(error.message || 'Could not load email recipients.')}</p>`;
         tableBody.innerHTML = `<tr><td colspan="7">${esc(error.message || 'Could not load email alert data.')}</td></tr>`;
-        notice.innerHTML = `<p class="error">${esc(error.message || 'Could not load email alert data.')}</p>`;
+        status.textContent = 'Could not load email alert data.';
       }
     }
 
@@ -112,7 +116,35 @@
       return [...new Set((values || []).map(value => String(value || '').trim().toLowerCase()).filter(Boolean))];
     }
 
-    function updateSendButton() { sendButton.disabled = !recipients.length || !rows.length; }
+    function updateSendButton() {
+      sendButton.disabled = selectedRecipients.size === 0 || !rows.length;
+      selectionCount.textContent = recipients.length ? `${selectedRecipients.size} of ${recipients.length} selected` : '';
+    }
+
+    function drawRecipients() {
+      if (!recipients.length) {
+        recipientList.innerHTML = `<p class="email-recipient-empty">No email recipients have been added yet.${canAdmin ? ' Select “Edit email recipients” to add someone.' : ' Ask an Admin to add recipients.'}</p>`;
+        updateSendButton();
+        return;
+      }
+      recipientList.innerHTML = `<label class="email-recipient-select-all"><input id="email-recipient-select-all" type="checkbox" ${selectedRecipients.size === recipients.length ? 'checked' : ''}> <strong>Select all</strong></label><div class="email-recipient-checks">${recipients.map((address, index) => `<label class="email-recipient-choice"><input type="checkbox" data-select-recipient="${index}" value="${esc(address)}" ${selectedRecipients.has(address) ? 'checked' : ''}><span>${esc(address)}</span></label>`).join('')}</div>`;
+      recipientList.querySelector('#email-recipient-select-all').addEventListener('change', event => {
+        selectedRecipients = event.currentTarget.checked ? new Set(recipients) : new Set();
+        drawRecipients();
+      });
+      recipientList.querySelectorAll('[data-select-recipient]').forEach(input => input.addEventListener('change', event => {
+        const address = event.currentTarget.value;
+        if (event.currentTarget.checked) selectedRecipients.add(address);
+        else selectedRecipients.delete(address);
+        updateSendButton();
+        const all = recipientList.querySelector('#email-recipient-select-all');
+        all.checked = selectedRecipients.size === recipients.length;
+        all.indeterminate = selectedRecipients.size > 0 && selectedRecipients.size < recipients.length;
+      }));
+      const selectAll = recipientList.querySelector('#email-recipient-select-all');
+      selectAll.indeterminate = selectedRecipients.size > 0 && selectedRecipients.size < recipients.length;
+      updateSendButton();
+    }
 
     function drawRows() {
       const expired = rows.filter(x => x.info.alert === 'red').length;
@@ -131,7 +163,7 @@
       let draft = [...recipients];
       const overlay = document.createElement('div');
       overlay.className = 'email-recipient-backdrop';
-      overlay.innerHTML = `<section class="email-recipient-modal" role="dialog" aria-modal="true" aria-labelledby="email-recipient-title"><button class="email-modal-close" type="button" aria-label="Close">×</button><h2 id="email-recipient-title">Edit email recipients</h2><p>These people will receive the certificate alert emails.</p><div id="email-recipient-list"></div><div class="email-add-row"><input type="email" id="email-recipient-new" placeholder="Add email address" aria-label="Add email address"><button class="secondary" id="email-recipient-add" type="button">Add recipient</button></div><div id="email-recipient-error"></div><div class="email-recipient-footer"><button class="secondary" id="email-recipient-cancel" type="button">Cancel</button><button class="primary" id="email-recipient-save" type="button">Save recipients</button></div></section>`;
+      overlay.innerHTML = `<section class="email-recipient-modal" role="dialog" aria-modal="true" aria-labelledby="email-recipient-title"><button class="email-modal-close" type="button" aria-label="Close">×</button><h2 id="email-recipient-title">Edit email recipients</h2><p>These people will receive the certificate emails.</p><div id="email-recipient-list"></div><div class="email-add-row"><input type="email" id="email-recipient-new" placeholder="Add email address" aria-label="Add email address"><button class="secondary" id="email-recipient-add" type="button">Add recipient</button></div><div id="email-recipient-error"></div><div class="email-recipient-footer"><button class="secondary" id="email-recipient-cancel" type="button">Cancel</button><button class="primary" id="email-recipient-save" type="button">Save recipients</button></div></section>`;
       document.body.appendChild(overlay);
       const list = overlay.querySelector('#email-recipient-list');
       const errorBox = overlay.querySelector('#email-recipient-error');
@@ -169,8 +201,10 @@
         const result = await db.from('email_alert_settings').upsert({ id: 1, recipient_emails: addresses, recipient_email: addresses[0] || '', updated_by: profile.user_id, updated_at: new Date().toISOString() }, { onConflict: 'id' });
         button.disabled = false;
         if (result.error) { errorBox.innerHTML = `<p class="error">${esc(result.error.message)}</p>`; return; }
-        recipients = addresses; updateSendButton();
-        notice.innerHTML = '<p class="notice">Email recipients saved for the team.</p>';
+        recipients = addresses;
+        selectedRecipients = new Set(recipients);
+        drawRecipients();
+        status.textContent = '';
         close();
       });
       overlay.querySelector('#email-recipient-new').focus();
@@ -178,11 +212,12 @@
 
     if (canAdmin) document.getElementById('email-alert-edit-recipients').addEventListener('click', openRecipientEditor);
     sendButton.addEventListener('click', async () => {
-      if (!recipients.length || !rows.length) return;
+      const selected = recipients.filter(address => selectedRecipients.has(address));
+      if (!selected.length || !rows.length) return;
       sendButton.disabled = true;
       status.textContent = 'Preparing Outlook…';
-      try { await send(rows, recipients, config, status); }
-      catch (error) { status.textContent = error.message || 'Could not send the alert email.'; }
+      try { await send(rows, selected, config, status); }
+      catch (error) { status.textContent = error.message || 'Could not send the email.'; }
       finally { updateSendButton(); }
     });
   }

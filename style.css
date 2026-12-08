@@ -43,3 +43,16 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 @media(max-width:520px){.email-recipient-modal{padding:22px 16px}.email-recipient-row,.email-add-row{align-items:stretch;flex-wrap:wrap}.email-recipient-row input,.email-add-row input{flex-basis:100%}.email-recipient-row button,.email-add-row button{align-self:flex-end}.email-recipient-footer>*{flex:1}.email-alert-counts span{margin-right:3px}}
 .email-alert-send-help{margin:-16px 0 14px;text-align:right;color:var(--muted);font-size:13px}
 @media(max-width:800px){.email-alert-send-help{text-align:left;margin:0 0 12px}}
+
+/* Email Certs: recipients are visible and selectable on the page. */
+.email-recipient-selection{margin:18px 0 8px;padding:15px 17px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb}
+.email-recipient-list-heading{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.email-recipient-list-heading h2{margin:0;color:var(--green-900);font-size:19px}
+#email-recipient-selection-count{color:var(--muted);font-size:13px}
+#email-alert-recipients{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.email-recipient-select-all,.email-recipient-choice{display:inline-flex;align-items:center;gap:8px;width:auto;margin:0;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+.email-recipient-select-all{font-size:14px}
+.email-recipient-checks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.email-recipient-choice{font-size:14px;overflow-wrap:anywhere}
+.email-recipient-choice input,.email-recipient-select-all input{width:auto;margin:0;accent-color:var(--green-700)}
+.email-recipient-empty{margin:4px 0;color:var(--muted);font-size:14px}
