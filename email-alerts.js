@@ -36,10 +36,14 @@
     }
   }
 
-  async function loadRows(db, config, dateInfo) {
-    const result = await db.from('machines').select('*').order('order_index', { ascending: true }).order('id', { ascending: true });
-    if (result.error) throw result.error;
-    return (result.data || []).map(machine => ({ machine, info: dateInfo(machine.expiry_date) }))
+  async function loadRows(db, config, dateInfo, preloadedMachines) {
+    let machines=preloadedMachines;
+    if(!Array.isArray(machines)){
+      const result = await db.from('machines').select('*').order('order_index', { ascending: true }).order('id', { ascending: true });
+      if (result.error) throw result.error;
+      machines=result.data||[];
+    }
+    return machines.map(machine => ({ machine, info: dateInfo(machine.expiry_date) }))
       .filter(item => item.info.alert === 'red' || item.info.alert === 'orange');
   }
 
@@ -94,7 +98,7 @@
   }
 
   function render(deps) {
-    const { db, profile, config, shell, esc, dateInfo, canAdmin } = deps;
+    const { db, profile, config, shell, esc, dateInfo, canAdmin, preloaded } = deps;
     shell(`<main class="card container"><div class="page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div></div><div class="email-alert-summary"><div class="email-alert-counts"><strong class="is-loading" id="email-alert-total">Loading</strong><span>certificates included</span><i></i><strong class="expired-count is-loading" id="email-alert-expired">Loading</strong><span>expired</span><i></i><strong class="soon-count is-loading" id="email-alert-soon">Loading</strong><span>due within 30 days</span></div><div class="email-alert-actions">${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}<button class="primary" id="email-alert-send" type="button" disabled>Send email</button></div></div><p class="email-alert-send-help">Choose your Outlook account when prompted.</p><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-recipient-list-heading"><h2 id="email-recipient-list-title">Email recipients</h2><span id="email-recipient-selection-count"></span></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></section><section class="email-site-selection" aria-labelledby="email-site-list-title"><div class="email-site-list-heading"><h2 id="email-site-list-title">Sites to include</h2><span id="email-site-selection-count"></span></div><div id="email-alert-sites"><p class="version">Loading sites…</p></div></section><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates at selected sites are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
     const status = document.getElementById('email-alert-status');
     const tableBody = document.getElementById('email-alert-rows');
@@ -103,6 +107,7 @@
     const selectionCount = document.getElementById('email-recipient-selection-count');
     const siteSelectionCount = document.getElementById('email-site-selection-count');
     const sendButton = document.getElementById('email-alert-send');
+    const totalCount=document.getElementById('email-alert-total'),expiredCount=document.getElementById('email-alert-expired'),soonCount=document.getElementById('email-alert-soon');
     let rows = [];
     let recipients = [];
     let sites = [];
@@ -114,9 +119,9 @@
     async function loadSettingsAndRows() {
       try {
         const [saved, siteResult, loadedRows] = await Promise.all([
-          db.from('email_alert_settings').select('recipient_emails,recipient_email').eq('id', 1).maybeSingle(),
-          db.from('sites').select('id,name').order('name'),
-          loadRows(db, config, dateInfo)
+          preloaded?.emailError?Promise.reject(preloaded.emailError):Promise.resolve({data:preloaded?.emailSettings||null,error:null}),
+          preloaded?.siteError?Promise.reject(preloaded.siteError):Promise.resolve({data:preloaded?.sites||[],error:null}),
+          preloaded?.machineError?Promise.reject(preloaded.machineError):loadRows(db, config, dateInfo, preloaded?.machines)
         ]);
         if (saved.error) throw saved.error;
         if (siteResult.error) throw siteResult.error;
@@ -208,10 +213,10 @@
       const visibleRows = selectedRows();
       const expired = visibleRows.filter(x => x.info.alert === 'red').length;
       const soon = visibleRows.length - expired;
-      document.getElementById('email-alert-total').textContent = visibleRows.length;
-      document.getElementById('email-alert-expired').textContent = expired;
-      document.getElementById('email-alert-soon').textContent = soon;
-      document.querySelectorAll('.email-alert-counts strong').forEach(element => element.classList.remove('is-loading'));
+      totalCount.textContent = visibleRows.length;
+      expiredCount.textContent = expired;
+      soonCount.textContent = soon;
+      [totalCount,expiredCount,soonCount].forEach(element => element.classList.remove('is-loading'));
       if (!visibleRows.length) {
         const message = rows.length ? 'No expired or due-soon certificates match the selected sites.' : 'There are no expired or due-soon certificates right now.';
         tableBody.innerHTML = `<tr><td colspan="7"><div class="email-alert-empty">${message}</div></td></tr>`;
