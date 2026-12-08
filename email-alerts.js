@@ -99,7 +99,7 @@
 
   function render(deps) {
     const { db, profile, config, shell, esc, dateInfo, canAdmin, preloaded, dataReady } = deps;
-    shell(`<main class="card container"><div class="page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div></div><div class="email-alert-summary"><div class="email-alert-counts"><strong class="is-loading" id="email-alert-total">Loading</strong><span>certificates included</span><i></i><strong class="expired-count is-loading" id="email-alert-expired">Loading</strong><span>expired</span><i></i><strong class="soon-count is-loading" id="email-alert-soon">Loading</strong><span>due within 30 days</span></div><div class="email-alert-actions">${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}<button class="primary" id="email-alert-send" type="button" disabled>Send email</button></div></div><p class="email-alert-send-help">Choose your Outlook account when prompted.</p><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-recipient-list-heading"><h2 id="email-recipient-list-title">Email recipients</h2><span id="email-recipient-selection-count"></span></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></section><section class="email-site-selection" aria-labelledby="email-site-list-title"><div class="email-site-list-heading"><h2 id="email-site-list-title">Sites to include</h2><span id="email-site-selection-count"></span></div><div id="email-alert-sites"><p class="version">Loading sites…</p></div></section><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates at selected sites are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
+    shell(`<main class="card container"><div class="page-title email-alert-page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div>${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}</div><div class="email-alert-metrics" aria-label="Certificate counts for selected sites"><div class="email-alert-metric"><span>Certificates included</span><strong class="is-loading" id="email-alert-total">Loading</strong></div><div class="email-alert-metric expired"><span>Expired</span><strong class="is-loading" id="email-alert-expired">Loading</strong></div><div class="email-alert-metric due"><span>Due within 30 days</span><strong class="is-loading" id="email-alert-soon">Loading</strong></div><p class="email-alert-metrics-note">Counts update based on selected sites.</p></div><section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">1</span><h2 id="email-recipient-list-title">Select recipients</h2><span class="email-selection-count" id="email-recipient-selection-count"></span></div><button class="email-bulk-toggle" id="email-recipient-select-all" type="button">Select all</button></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></section><section class="email-site-selection" aria-labelledby="email-site-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">2</span><h2 id="email-site-list-title">Select sites</h2><span class="email-selection-count" id="email-site-selection-count"></span></div><button class="email-bulk-toggle" id="email-site-select-all" type="button">Select all</button></div><div id="email-alert-sites"><p class="version">Loading sites…</p></div></section><div class="email-alert-send-wrap"><button class="primary" id="email-alert-send" type="button" disabled>Send email</button><p class="email-alert-send-help">Choose your Outlook account when prompted.</p></div><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates at selected sites are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
     const status = document.getElementById('email-alert-status');
     const tableBody = document.getElementById('email-alert-rows');
     const recipientList = document.getElementById('email-alert-recipients');
@@ -154,6 +154,8 @@
       sendButton.disabled = selectedRecipients.size === 0 || !selectedRows().length;
       selectionCount.textContent = recipients.length ? `${selectedRecipients.size} of ${recipients.length} selected` : '';
       siteSelectionCount.textContent = sites.length ? `${selectedSites.size} of ${sites.length} selected` : '';
+      updateBulkButton('email-recipient-select-all', selectedRecipients.size, recipients.length);
+      updateBulkButton('email-site-select-all', selectedSites.size, sites.length);
     }
 
     function selectedRows() {
@@ -166,22 +168,15 @@
         updateSendButton();
         return;
       }
-      siteList.innerHTML = `<div class="email-site-select-all-row"><label class="email-site-select-all"><input id="email-site-select-all" type="checkbox" ${selectedSites.size === sites.length ? 'checked' : ''}><span>Select all sites</span></label></div><div class="email-site-checks" role="group" aria-label="Choose sites for this email">${sites.map((site, index) => `<label class="email-site-choice"><input type="checkbox" data-select-site="${index}" value="${esc(site.id)}" ${selectedSites.has(String(site.id)) ? 'checked' : ''}><span>${esc(site.name)}</span></label>`).join('')}</div>`;
-      siteList.querySelector('#email-site-select-all').addEventListener('change', event => {
-        selectedSites = event.currentTarget.checked ? new Set(sites.map(site => String(site.id))) : new Set();
-        drawSites(); drawRows();
-      });
+      siteList.innerHTML = `<div class="email-site-checks" role="group" aria-label="Choose sites for this email">${sites.map((site, index) => `<label class="email-site-choice"><input type="checkbox" data-select-site="${index}" value="${esc(site.id)}" ${selectedSites.has(String(site.id)) ? 'checked' : ''}><span>${esc(site.name)}</span></label>`).join('')}</div>`;
       siteList.querySelectorAll('[data-select-site]').forEach(input => input.addEventListener('change', event => {
         const id = String(event.currentTarget.value);
         if (event.currentTarget.checked) selectedSites.add(id);
         else selectedSites.delete(id);
-        const all = siteList.querySelector('#email-site-select-all');
-        all.checked = selectedSites.size === sites.length;
-        all.indeterminate = selectedSites.size > 0 && selectedSites.size < sites.length;
+        updateBulkButton('email-site-select-all', selectedSites.size, sites.length);
         updateSendButton(); drawRows();
       }));
-      const selectAll = siteList.querySelector('#email-site-select-all');
-      selectAll.indeterminate = selectedSites.size > 0 && selectedSites.size < sites.length;
+      updateBulkButton('email-site-select-all', selectedSites.size, sites.length);
       updateSendButton();
     }
 
@@ -191,24 +186,34 @@
         updateSendButton();
         return;
       }
-      recipientList.innerHTML = `<div class="email-recipient-select-all-row"><label class="email-recipient-select-all"><input id="email-recipient-select-all" type="checkbox" ${selectedRecipients.size === recipients.length ? 'checked' : ''}><span>Select all recipients</span></label></div><div class="email-recipient-checks" role="group" aria-label="Choose email recipients">${recipients.map((address, index) => `<label class="email-recipient-choice"><input type="checkbox" data-select-recipient="${index}" value="${esc(address)}" ${selectedRecipients.has(address) ? 'checked' : ''}><span>${esc(address)}</span></label>`).join('')}</div>`;
-      recipientList.querySelector('#email-recipient-select-all').addEventListener('change', event => {
-        selectedRecipients = event.currentTarget.checked ? new Set(recipients) : new Set();
-        drawRecipients();
-      });
+      recipientList.innerHTML = `<div class="email-recipient-checks" role="group" aria-label="Choose email recipients">${recipients.map((address, index) => `<label class="email-recipient-choice"><input type="checkbox" data-select-recipient="${index}" value="${esc(address)}" ${selectedRecipients.has(address) ? 'checked' : ''}><span>${esc(address)}</span></label>`).join('')}</div>`;
       recipientList.querySelectorAll('[data-select-recipient]').forEach(input => input.addEventListener('change', event => {
         const address = event.currentTarget.value;
         if (event.currentTarget.checked) selectedRecipients.add(address);
         else selectedRecipients.delete(address);
         updateSendButton();
-        const all = recipientList.querySelector('#email-recipient-select-all');
-        all.checked = selectedRecipients.size === recipients.length;
-        all.indeterminate = selectedRecipients.size > 0 && selectedRecipients.size < recipients.length;
+        updateBulkButton('email-recipient-select-all', selectedRecipients.size, recipients.length);
       }));
-      const selectAll = recipientList.querySelector('#email-recipient-select-all');
-      selectAll.indeterminate = selectedRecipients.size > 0 && selectedRecipients.size < recipients.length;
+      updateBulkButton('email-recipient-select-all', selectedRecipients.size, recipients.length);
       updateSendButton();
     }
+
+    function updateBulkButton(id, selectedCount, totalCount) {
+      const button = document.getElementById(id);
+      if (!button) return;
+      button.textContent = totalCount > 0 && selectedCount === totalCount ? 'Clear selection' : 'Select all';
+      button.disabled = totalCount === 0;
+      button.setAttribute('aria-label', button.textContent);
+    }
+
+    document.getElementById('email-site-select-all').addEventListener('click', () => {
+      selectedSites = selectedSites.size === sites.length ? new Set() : new Set(sites.map(site => String(site.id)));
+      drawSites(); drawRows();
+    });
+    document.getElementById('email-recipient-select-all').addEventListener('click', () => {
+      selectedRecipients = selectedRecipients.size === recipients.length ? new Set() : new Set(recipients);
+      drawRecipients();
+    });
 
     function drawRows() {
       const visibleRows = selectedRows();
