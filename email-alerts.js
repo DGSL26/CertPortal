@@ -99,7 +99,7 @@
 
   function render(deps) {
     const { db, profile, config, shell, esc, dateInfo, canAdmin, preloaded, dataReady } = deps;
-    shell(`<main class="card container"><div class="page-title email-alert-page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div>${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}</div><div class="email-alert-metrics" aria-label="Certificate counts for selected sites"><div class="email-alert-metric"><span>Certificates included</span><strong class="is-loading" id="email-alert-total">Loading</strong></div><div class="email-alert-metric expired"><span>Expired</span><strong class="is-loading" id="email-alert-expired">Loading</strong></div><div class="email-alert-metric due"><span>Due within 30 days</span><strong class="is-loading" id="email-alert-soon">Loading</strong></div><p class="email-alert-metrics-note">Counts update based on selected sites.</p></div><section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">1</span><h2 id="email-recipient-list-title">Select recipients</h2><span class="email-selection-count" id="email-recipient-selection-count"></span></div><button class="email-bulk-toggle" id="email-recipient-select-all" type="button">Select all</button></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></section><section class="email-site-selection" aria-labelledby="email-site-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">2</span><h2 id="email-site-list-title">Select sites</h2><span class="email-selection-count" id="email-site-selection-count"></span></div><button class="email-bulk-toggle" id="email-site-select-all" type="button">Select all</button></div><div id="email-alert-sites"><p class="version">Loading sites…</p></div></section><div class="email-alert-send-wrap"><button class="primary" id="email-alert-send" type="button" disabled>Send email</button><p class="email-alert-send-help">Choose your Outlook account when prompted.</p></div><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates at selected sites are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
+    shell(`<main class="card container"><div class="page-title email-alert-page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div>${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}</div><div class="email-alert-metrics" aria-label="Certificate counts for selected sites"><div class="email-alert-metric"><span>Certificates included</span><strong id="email-alert-total">0</strong></div><div class="email-alert-metric expired"><span>Expired</span><strong id="email-alert-expired">0</strong></div><div class="email-alert-metric due"><span>Due within 30 days</span><strong id="email-alert-soon">0</strong></div><p class="email-alert-metrics-note">Counts update based on selected sites.</p></div><section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">1</span><h2 id="email-recipient-list-title">Select recipients</h2><span class="email-selection-count" id="email-recipient-selection-count"></span></div><button class="email-bulk-toggle" id="email-recipient-select-all" type="button">Select all</button></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></section><section class="email-site-selection" aria-labelledby="email-site-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">2</span><h2 id="email-site-list-title">Select sites</h2><span class="email-selection-count" id="email-site-selection-count"></span></div><button class="email-bulk-toggle" id="email-site-select-all" type="button">Select all</button></div><div id="email-alert-sites"><p class="version">Loading sites…</p></div></section><div class="email-alert-send-wrap"><button class="primary" id="email-alert-send" type="button" disabled>Send email</button><p class="email-alert-send-help">Choose your Outlook account when prompted.</p></div><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates at selected sites are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
     const status = document.getElementById('email-alert-status');
     const tableBody = document.getElementById('email-alert-rows');
     const recipientList = document.getElementById('email-alert-recipients');
@@ -127,11 +127,11 @@
         if (saved.error) throw saved.error;
         if (siteResult.error) throw siteResult.error;
         sites = siteResult.data || [];
-        selectedSites = new Set(sites.map(site => String(site.id)));
+        selectedSites = new Set();
         recipients = Array.isArray(saved.data?.recipient_emails) ? saved.data.recipient_emails : [];
         if (!recipients.length && saved.data?.recipient_email) recipients = [saved.data.recipient_email];
         recipients = normalize(recipients);
-        selectedRecipients = new Set(recipients);
+        selectedRecipients = new Set();
         drawRecipients();
         drawSites();
         rows = loadedRows;
@@ -213,6 +213,15 @@
     document.getElementById('email-recipient-select-all').addEventListener('click', () => {
       selectedRecipients = selectedRecipients.size === recipients.length ? new Set() : new Set(recipients);
       drawRecipients();
+    });
+
+    document.querySelector('main').addEventListener('email-alerts:activate', () => {
+      selectedRecipients = new Set();
+      selectedSites = new Set();
+      status.textContent = '';
+      drawRecipients();
+      drawSites();
+      drawRows();
     });
 
     function drawRows() {
