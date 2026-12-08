@@ -2,7 +2,6 @@
   'use strict';
   const scopes = ['User.Read', 'Mail.Send'];
   let outlookClient = null;
-  let outlookAccountId = '';
 
   function client(config) {
     const clientId = String(config.microsoftMailClientId || '').trim();
@@ -15,38 +14,14 @@
         auth: { clientId, authority: 'https://login.microsoftonline.com/organizations', redirectUri },
         cache: { cacheLocation: 'sessionStorage' }
       });
-      const accounts = outlookClient.getAllAccounts();
-      if (accounts.length) outlookAccountId = accounts[0].homeAccountId;
     }
     return outlookClient;
   }
 
-  function selectedAccount(config) {
-    const msal = client(config);
-    return msal.getAllAccounts().find(a => a.homeAccountId === outlookAccountId) || null;
-  }
-
-  async function connect(config, status) {
-    try {
-      status.textContent = 'Opening Microsoft sign-in…';
-      const result = await client(config).loginPopup({ scopes, prompt: 'select_account' });
-      outlookAccountId = result.account?.homeAccountId || '';
-      status.textContent = `${result.account?.username || 'Outlook account'} connected.`;
-      return true;
-    } catch (error) {
-      status.textContent = error.message || 'Could not connect to Outlook.';
-      return false;
-    }
-  }
-
   async function getAccessToken(config, status) {
     const msal = client(config);
-    let account = selectedAccount(config);
-    if (!account) {
-      const result = await msal.loginPopup({ scopes, prompt: 'select_account' });
-      account = result.account;
-      outlookAccountId = account?.homeAccountId || '';
-    }
+    const result = await msal.loginPopup({ scopes, prompt: 'select_account' });
+    const account = result.account;
     if (!account) throw new Error('Choose an Outlook account to send from.');
     status.textContent = `Preparing email from ${account.username}…`;
     try {
@@ -83,14 +58,14 @@
     return `<div style="font-family:Arial,Helvetica,sans-serif;color:#17231b;line-height:1.5"><h2 style="color:#123b25">GA1 certificate expiry alert</h2><p>The following ${rows.length} equipment certificate(s) are expired or due to expire within 30 days.</p><table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr style="background:#174a2d;color:white"><th style="padding:8px;text-align:left">Plant S/N</th><th style="padding:8px;text-align:left">Plant</th><th style="padding:8px;text-align:left">Location</th><th style="padding:8px;text-align:left">Operator</th><th style="padding:8px;text-align:left">Status / expiry</th><th style="padding:8px;text-align:left">Certificate</th></tr></thead><tbody>${bodyRows}</tbody></table><p style="margin-top:18px;color:#5e6b62">Sent from the DGSL Equipment Compliance Portal.</p></div>`;
   }
 
-  async function send(rows, recipient, config, status) {
+  async function send(rows, recipients, config, status) {
     const { accessToken, sender } = await getAccessToken(config, status);
     const message = {
       subject: `GA1 certificate expiry alert – ${rows.length} item${rows.length === 1 ? '' : 's'} – ${new Date().toLocaleDateString('en-IE')}`,
       body: { contentType: 'HTML', content: emailHtml(rows, window.GA1_UTILS.escapeHtml) },
-      toRecipients: [{ emailAddress: { address: recipient } }]
+      toRecipients: recipients.map(address => ({ emailAddress: { address } }))
     };
-    status.textContent = `Sending ${rows.length} certificate alert(s) to ${recipient} from ${sender}…`;
+    status.textContent = `Sending ${rows.length} certificate alert(s) to ${recipients.length} recipient${recipients.length === 1 ? '' : 's'} from ${sender}…`;
     const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -101,32 +76,44 @@
       try { detail = (await response.json())?.error?.message || ''; } catch (_) {}
       throw new Error(detail || `Outlook returned ${response.status}.`);
     }
-    status.textContent = `Outlook accepted the alert email for delivery to ${recipient}.`;
+    status.textContent = `Outlook accepted the alert email for ${recipients.length} recipient${recipients.length === 1 ? '' : 's'}.`;
   }
 
-  async function render(deps) {
+  function render(deps) {
     const { db, profile, config, shell, esc, dateInfo, canAdmin } = deps;
-    shell(`<main class="card container"><div class="page-title"><div><h1>Email Alerts</h1><p>Email a current list of expired and amber certificates to your saved recipient.</p></div><button class="secondary" id="email-alert-refresh" type="button">Refresh list</button></div><div id="email-alert-notice"></div><section class="email-alert-setting"><h2>Recipient</h2><p>Set the shared email address once. Alerts are sent from the Outlook account connected by the person pressing Send.</p><form id="email-alert-recipient-form"><label for="email-alert-recipient">Recipient email address</label><input id="email-alert-recipient" name="recipient" type="email" autocomplete="email" placeholder="name@example.com" required ${canAdmin ? '' : 'disabled'}><div class="actions">${canAdmin ? '<button class="primary" type="submit">Save recipient</button>' : '<span class="version">Only an Admin can change the recipient.</span>'}<button class="secondary" id="email-alert-connect" type="button">Connect Outlook</button></div></form></section><div class="email-alert-summary"><div class="email-alert-stat"><strong id="email-alert-total">—</strong><span>Certificates to include</span></div><div class="email-alert-stat"><strong id="email-alert-expired">—</strong><span>Expired</span></div><div class="email-alert-stat"><strong id="email-alert-soon">—</strong><span>Amber · due within 30 days</span></div></div><div id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></div><div class="actions"><button class="primary" id="email-alert-send" type="button" disabled>Send alert email</button></div><h2>Included in the email</h2><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry Date</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div><p class="version">Only red (expired) and amber (due within 30 days) certificates are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
+    shell(`<main class="card container"><div class="page-title"><div><h1>Email Alerts</h1><p>Expired and due-soon GA1 certificates</p></div></div><div id="email-alert-notice"></div><div class="email-alert-summary"><div class="email-alert-counts"><strong id="email-alert-total">—</strong><span>certificates included</span><i></i><strong class="expired-count" id="email-alert-expired">—</strong><span>expired</span><i></i><strong class="soon-count" id="email-alert-soon">—</strong><span>due within 30 days</span></div><div class="email-alert-actions">${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}<button class="primary" id="email-alert-send" type="button" disabled>Send alert email</button></div></div><p class="email-alert-send-help">Choose your Outlook account when prompted.</p><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
     const status = document.getElementById('email-alert-status');
     const notice = document.getElementById('email-alert-notice');
-    const form = document.getElementById('email-alert-recipient-form');
-    const recipientInput = form.elements.recipient;
     const tableBody = document.getElementById('email-alert-rows');
     const sendButton = document.getElementById('email-alert-send');
     let rows = [];
-    let recipient = '';
-    try {
-      const saved = await db.from('email_alert_settings').select('recipient_email').eq('id', 1).maybeSingle();
-      if (saved.error) throw saved.error;
-      recipient = String(saved.data?.recipient_email || '');
-      recipientInput.value = recipient;
-      rows = await loadRows(db, config, dateInfo);
-      drawRows();
-      sendButton.disabled = !recipient || !rows.length;
-    } catch (error) {
-      tableBody.innerHTML = `<tr><td colspan="6">${esc(error.message || 'Could not load email alert settings.')}</td></tr>`;
-      notice.innerHTML = `<p class="error">${esc(error.message || 'Could not load email alert settings.')}</p>`;
+    let recipients = [];
+
+    loadSettingsAndRows();
+
+    async function loadSettingsAndRows() {
+      try {
+        const saved = await db.from('email_alert_settings').select('recipient_emails,recipient_email').eq('id', 1).maybeSingle();
+        if (saved.error) throw saved.error;
+        recipients = Array.isArray(saved.data?.recipient_emails) ? saved.data.recipient_emails : [];
+        if (!recipients.length && saved.data?.recipient_email) recipients = [saved.data.recipient_email];
+        recipients = normalize(recipients);
+        rows = await loadRows(db, config, dateInfo);
+        drawRows();
+        updateSendButton();
+        if (!recipients.length) notice.innerHTML = `<p class="notice">An Admin needs to add email recipients before an alert can be sent.</p>`;
+      } catch (error) {
+        tableBody.innerHTML = `<tr><td colspan="7">${esc(error.message || 'Could not load email alert data.')}</td></tr>`;
+        notice.innerHTML = `<p class="error">${esc(error.message || 'Could not load email alert data.')}</p>`;
+      }
     }
+
+    function normalize(values) {
+      return [...new Set((values || []).map(value => String(value || '').trim().toLowerCase()).filter(Boolean))];
+    }
+
+    function updateSendButton() { sendButton.disabled = !recipients.length || !rows.length; }
+
     function drawRows() {
       const expired = rows.filter(x => x.info.alert === 'red').length;
       const soon = rows.length - expired;
@@ -134,37 +121,69 @@
       document.getElementById('email-alert-expired').textContent = expired;
       document.getElementById('email-alert-soon').textContent = soon;
       if (!rows.length) {
-        tableBody.innerHTML = '<tr><td colspan="6"><div class="email-alert-empty">There are no expired or amber certificates right now.</div></td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="7"><div class="email-alert-empty">There are no expired or due-soon certificates right now.</div></td></tr>';
         return;
       }
-      tableBody.innerHTML = rows.map(({ machine: m, info, url }) => `<tr><td>${esc(m.machine_id)}</td><td>${esc(m.type)}</td><td>${esc(m.location)}</td><td>${esc(m.operator)}</td><td><span class="expiry ${info.alert}">${esc(info.display)}</span></td><td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">View certificate ↗</a>` : 'No file uploaded'}</td></tr>`).join('');
+      tableBody.innerHTML = rows.map(({ machine: m, info, url }) => `<tr><td>${esc(m.machine_id)}</td><td>${esc(m.type)}</td><td>${esc(m.location)}</td><td>${esc(m.operator)}</td><td>${esc(info.display)}</td><td><span class="email-alert-status-badge ${info.alert}">${info.alert === 'red' ? 'Expired' : 'Due within 30 days'}</span></td><td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">View PDF ↗</a>` : 'No file uploaded'}</td></tr>`).join('');
     }
-    if (canAdmin) form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const button = form.querySelector('button[type="submit"]');
-      button.disabled = true;
-      const address = recipientInput.value.trim().toLowerCase();
-      const result = await db.from('email_alert_settings').upsert({ id: 1, recipient_email: address, updated_by: profile.user_id, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-      if (result.error) notice.innerHTML = `<p class="error">${esc(result.error.message)}</p>`;
-      else { recipient = address; sendButton.disabled = !rows.length; notice.innerHTML = '<p class="notice">Shared alert recipient saved.</p>'; }
-      button.disabled = false;
-    });
-    document.getElementById('email-alert-connect').addEventListener('click', () => connect(config, status));
-    document.getElementById('email-alert-refresh').addEventListener('click', async event => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      status.textContent = 'Refreshing the certificate list…';
-      try { rows = await loadRows(db, config, dateInfo); drawRows(); sendButton.disabled = !recipient || !rows.length; status.textContent = 'List refreshed from the latest saved records.'; }
-      catch (error) { status.textContent = error.message || 'Could not refresh the list.'; }
-      button.disabled = false;
-    });
+
+    function openRecipientEditor() {
+      let draft = [...recipients];
+      const overlay = document.createElement('div');
+      overlay.className = 'email-recipient-backdrop';
+      overlay.innerHTML = `<section class="email-recipient-modal" role="dialog" aria-modal="true" aria-labelledby="email-recipient-title"><button class="email-modal-close" type="button" aria-label="Close">×</button><h2 id="email-recipient-title">Edit email recipients</h2><p>These people will receive the certificate alert emails.</p><div id="email-recipient-list"></div><div class="email-add-row"><input type="email" id="email-recipient-new" placeholder="Add email address" aria-label="Add email address"><button class="secondary" id="email-recipient-add" type="button">Add recipient</button></div><div id="email-recipient-error"></div><div class="email-recipient-footer"><button class="secondary" id="email-recipient-cancel" type="button">Cancel</button><button class="primary" id="email-recipient-save" type="button">Save recipients</button></div></section>`;
+      document.body.appendChild(overlay);
+      const list = overlay.querySelector('#email-recipient-list');
+      const errorBox = overlay.querySelector('#email-recipient-error');
+      const drawDraft = () => {
+        list.innerHTML = draft.map((address, index) => `<div class="email-recipient-row"><input type="email" value="${esc(address)}" data-recipient-index="${index}" aria-label="Recipient email ${index + 1}" required><button class="secondary" data-remove-recipient="${index}" type="button">Remove</button></div>`).join('');
+      };
+      const syncDraft = () => { draft = [...list.querySelectorAll('[data-recipient-index]')].map(input => input.value.trim().toLowerCase()); };
+      const close = () => overlay.remove();
+      drawDraft();
+      overlay.querySelector('.email-modal-close').addEventListener('click', close);
+      overlay.querySelector('#email-recipient-cancel').addEventListener('click', close);
+      overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+      overlay.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+      overlay.querySelector('#email-recipient-add').addEventListener('click', () => {
+        syncDraft();
+        const input = overlay.querySelector('#email-recipient-new');
+        const value = input.value.trim().toLowerCase();
+        if (!input.checkValidity() || !value) { errorBox.innerHTML = '<p class="error">Enter a valid email address first.</p>'; input.focus(); return; }
+        if (draft.includes(value)) { errorBox.innerHTML = '<p class="error">That email address is already in the list.</p>'; return; }
+        draft.push(value); input.value = ''; errorBox.innerHTML = ''; drawDraft();
+      });
+      overlay.addEventListener('click', event => {
+        const button = event.target.closest('[data-remove-recipient]');
+        if (!button) return;
+        syncDraft(); draft.splice(Number(button.dataset.removeRecipient), 1); drawDraft(); errorBox.innerHTML = '';
+      });
+      overlay.querySelector('#email-recipient-save').addEventListener('click', async event => {
+        syncDraft();
+        const button = event.currentTarget;
+        const addresses = normalize(draft);
+        if (addresses.length !== draft.length || [...list.querySelectorAll('input')].some(input => !input.checkValidity())) {
+          errorBox.innerHTML = '<p class="error">Check each email address and remove any duplicates.</p>'; return;
+        }
+        button.disabled = true;
+        const result = await db.from('email_alert_settings').upsert({ id: 1, recipient_emails: addresses, recipient_email: addresses[0] || '', updated_by: profile.user_id, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        button.disabled = false;
+        if (result.error) { errorBox.innerHTML = `<p class="error">${esc(result.error.message)}</p>`; return; }
+        recipients = addresses; updateSendButton();
+        notice.innerHTML = '<p class="notice">Email recipients saved for the team.</p>';
+        close();
+      });
+      overlay.querySelector('#email-recipient-new').focus();
+    }
+
+    if (canAdmin) document.getElementById('email-alert-edit-recipients').addEventListener('click', openRecipientEditor);
     sendButton.addEventListener('click', async () => {
-      if (!recipient || !rows.length) return;
+      if (!recipients.length || !rows.length) return;
       sendButton.disabled = true;
       status.textContent = 'Preparing Outlook…';
-      try { await send(rows, recipient, config, status); }
+      try { await send(rows, recipients, config, status); }
       catch (error) { status.textContent = error.message || 'Could not send the alert email.'; }
-      finally { sendButton.disabled = false; }
+      finally { updateSendButton(); }
     });
   }
 
