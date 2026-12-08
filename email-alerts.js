@@ -55,15 +55,35 @@
       const label = info.alert === 'red' ? 'Expired' : 'Due within 30 days';
       return `<tr><td style="padding:8px;border:1px solid #d6ded7">${esc(m.machine_id)}</td><td style="padding:8px;border:1px solid #d6ded7">${esc(m.type)}</td><td style="padding:8px;border:1px solid #d6ded7">${esc(m.location)}</td><td style="padding:8px;border:1px solid #d6ded7">${esc(m.operator)}</td><td style="padding:8px;border:1px solid #d6ded7;color:${color};font-weight:bold">${esc(label)} · ${esc(info.display)}</td><td style="padding:8px;border:1px solid #d6ded7">${certificate}</td></tr>`;
     }).join('');
-    return `<div style="font-family:Arial,Helvetica,sans-serif;color:#17231b;line-height:1.5"><h2 style="color:#123b25">GA1 certificate expiry alert</h2><p>The following ${rows.length} equipment certificate(s) are expired or due to expire within 30 days.</p><table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr style="background:#174a2d;color:white"><th style="padding:8px;text-align:left">Plant S/N</th><th style="padding:8px;text-align:left">Plant</th><th style="padding:8px;text-align:left">Location</th><th style="padding:8px;text-align:left">Operator</th><th style="padding:8px;text-align:left">Status / expiry</th><th style="padding:8px;text-align:left">Certificate</th></tr></thead><tbody>${bodyRows}</tbody></table><p style="margin-top:18px;color:#5e6b62">Sent from the DGSL Equipment Compliance Portal.</p></div>`;
+    return `<div style="font-family:Arial,Helvetica,sans-serif;color:#17231b;line-height:1.5"><h2 style="color:#123b25">GA1 certificate expiry alert</h2><p>The following ${rows.length} equipment certificate(s) are expired or due to expire within 30 days.</p><table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr style="background:#174a2d;color:white"><th style="padding:8px;text-align:left">Plant S/N</th><th style="padding:8px;text-align:left">Plant</th><th style="padding:8px;text-align:left">Location</th><th style="padding:8px;text-align:left">Operator</th><th style="padding:8px;text-align:left">Status / expiry</th><th style="padding:8px;text-align:left">Certificate</th></tr></thead><tbody>${bodyRows}</tbody></table><div style="margin-top:24px;color:#17231b"><p style="margin:0 0 2px">Kind Regards,</p><p style="margin:0 0 12px"><strong>DGSL Site Management Team</strong></p><p style="margin:0 0 12px"><img src="cid:dgsl-group-signature-logo" alt="DG Group" width="250" style="display:block;width:250px;max-width:100%;height:auto;border:0"></p><hr style="border:0;border-top:1px solid #b8b8b8;margin:14px 0"><p style="font-size:11px;line-height:1.4;margin:0 0 8px"><strong>Confidentiality -</strong> This transmission (the e-mail and all attachments) contains confidential information, which may also be subject to legal, professional or other privilege. If you are not the named addressee, or if this transmission has been addressed to you in error you should not disseminate, distribute or copy it. Please notify the sender immediately by e-mail if you have received this transmission by mistake and delete it from your system. Delivery of this transmission to any person other than the intended recipient(s) does not waive confidentiality or privilege.</p><p style="font-size:11px;line-height:1.4;margin:0"><strong>Disclaimer -</strong> Internet transmissions cannot be guaranteed to be secure or error free as information could be intercepted, corrupted, lost, destroyed, and arrive late, or incomplete. The recipient should check this email and any attachments for the presence of viruses. DGSL Building Limited does not accept liability for any damage caused by any virus transmitted by this email.</p></div></div>`;
+  }
+
+  async function signatureLogoBase64() {
+    const response = await fetch(new URL('./dg-group-signature.png', document.baseURI));
+    if (!response.ok) throw new Error('Could not load the DG Group email signature logo.');
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return btoa(binary);
   }
 
   async function send(rows, recipients, config, status) {
     const { accessToken, sender } = await getAccessToken(config, status);
+    const signatureLogo = await signatureLogoBase64();
     const message = {
       subject: `GA1 certificate expiry alert – ${rows.length} item${rows.length === 1 ? '' : 's'} – ${new Date().toLocaleDateString('en-IE')}`,
       body: { contentType: 'HTML', content: emailHtml(rows, window.GA1_UTILS.escapeHtml) },
-      toRecipients: recipients.map(address => ({ emailAddress: { address } }))
+      toRecipients: recipients.map(address => ({ emailAddress: { address } })),
+      attachments: [{
+        '@odata.type': '#microsoft.graph.fileAttachment',
+        name: 'DG_Group_Logo.png',
+        contentType: 'image/png',
+        contentBytes: signatureLogo,
+        contentId: 'dgsl-group-signature-logo',
+        isInline: true
+      }]
     };
     status.textContent = `Sending ${rows.length} certificate alert(s) to ${recipients.length} recipient${recipients.length === 1 ? '' : 's'} from ${sender}…`;
     const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
