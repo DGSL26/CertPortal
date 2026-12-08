@@ -157,10 +157,10 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .ga2-pdf-page{position:relative;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.16);line-height:0}
 .ga2-pdf-page canvas{display:block}
 .ga2-pdf-overlay{position:absolute;inset:0;line-height:normal}
-.ga2-pdf-text{position:absolute;box-sizing:border-box;width:100%;height:100%;margin:0;padding:2px 3px;border:1px solid transparent;border-radius:2px;background:rgba(255,255,255,.015);color:#111;font-family:Arial,sans-serif;line-height:1.15;resize:none;outline:none}
-.ga2-pdf-text:hover{background:rgba(255,255,255,.2)}
-.ga2-pdf-text:focus{border-color:#257044;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px #257044}
-.ga2-pdf-text[readonly]{color:#555;background:rgba(240,244,240,.3);cursor:default}
+.ga2-pdf-text{position:absolute;box-sizing:border-box;width:100%;height:100%;margin:0;padding:2px 3px;border:1px solid #777;border-radius:0;background:#fff;color:#111;font-family:Arial,sans-serif;line-height:1.15;resize:none;outline:none}
+.ga2-pdf-text:hover{background:#fff}
+.ga2-pdf-text:focus{border-color:#257044;background:#fff;box-shadow:0 0 0 1px #257044}
+.ga2-pdf-text[readonly]{color:#111;background:#fff;cursor:default}
 .ga2-pdf-radio{position:absolute;display:block;margin:0;padding:0;cursor:pointer}
 .ga2-pdf-radio input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .ga2-pdf-radio-mark{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#111;font:700 15px/1 Arial,sans-serif;pointer-events:none}
