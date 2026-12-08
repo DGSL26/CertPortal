@@ -95,3 +95,15 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .site-summary-table th:nth-child(n+2):nth-child(-n+5),.site-summary-table td:nth-child(n+2):nth-child(-n+5){text-align:center}.add-site-modal form label{display:block;margin:14px 0 0;color:var(--muted);font-size:14px;font-weight:700}.add-site-modal input,.add-site-modal textarea{display:block;width:100%;margin-top:5px;color:var(--ink);font-weight:400}.add-site-modal .version{margin-bottom:0}.add-site-modal .actions{justify-content:flex-end}
 .summary-status{min-width:42px;padding:5px 12px;border-radius:999px;line-height:1.15}.summary-status.has-expired{background:#fcebed;color:#b42331}.summary-status.has-due{background:#fff3d8;color:#8a5900}.summary-status.clear{background:#edf4ed;color:#45644a}
 .site-summary-table.has-actions{min-width:900px}.site-summary-table.has-actions th:first-child{width:23%}.site-summary-table.has-actions th:nth-child(2){width:12%}.site-summary-table.has-actions th:nth-child(3),.site-summary-table.has-actions th:nth-child(4){width:11%}.site-summary-table.has-actions th:nth-child(5){width:16%}.site-summary-table.has-actions th:nth-child(6){width:15%}.site-summary-table.has-actions th:last-child{width:12%;text-align:center}.site-summary-table.has-actions td:last-child{text-align:center}.site-summary-table.has-actions .icon-actions{gap:0}
+.email-site-selection{margin:18px 0 24px;padding:0 16px 7px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb}
+.email-site-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 2px 11px;border-bottom:1px solid var(--line)}
+.email-site-list-heading h2{margin:0;color:var(--green-900);font-size:19px}
+#email-site-selection-count{color:var(--muted);font-size:13px}
+.email-site-select-all-row{border-bottom:1px solid var(--line);background:#f4f8f4}
+.email-site-select-all,.email-site-choice{display:flex;align-items:center;gap:11px;width:100%;margin:0;padding:11px 5px;color:var(--ink);cursor:pointer}
+.email-site-select-all{font-weight:700}
+.email-site-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.email-site-choice{border-bottom:1px solid #e8eee8;overflow-wrap:anywhere}
+.email-site-choice:hover,.email-site-select-all:hover{background:#f3f8f3}
+.email-site-choice input,.email-site-select-all input{flex:0 0 auto;width:17px;height:17px;margin:0;accent-color:var(--green-700)}
+@media(max-width:520px){.email-site-selection{padding:0 12px 5px}.email-site-list-heading{align-items:flex-start;flex-direction:column;gap:3px}}
