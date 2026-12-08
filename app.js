@@ -7,6 +7,7 @@ let siteCache=[], currentSiteFilter='all', machinePageCache=null, machinePageCac
 const certificateUrlCache=new Map();
 function invalidateMachinePageCache(){machinePageCache=null;machinePageCacheAt=0;appDataCache=null;siteCache=[];['dashboard','certificates','email-alerts','downloads','ga2','ga2-settings','sites','admin'].forEach(view=>{screenViews?.delete(view);screenScrollPositions?.delete(view);});}
 function clearUserCaches(){siteCache=[];invalidateMachinePageCache();certificateUrlCache.clear();appDataPromise=null;screenViews?.clear();screenScrollPositions?.clear();activeScreenRoute=null;root.replaceChildren();}
+function boundedRequest(request,label){return new Promise(resolve=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;resolve({error:Error(label+' timed out. Check your connection and refresh the page.')});}},8000);Promise.resolve(request).then(result=>{if(settled)return;settled=true;clearTimeout(timer);resolve(result);},error=>{if(settled)return;settled=true;clearTimeout(timer);resolve({error});});});}
 async function loadCertificateMachineRows(){
   if(machinePageCache&&Date.now()-machinePageCacheAt<30000)return{data:machinePageCache,error:null};
   const result=await db.from('machines').select('*').order('order_index',{ascending:true}).order('id',{ascending:true});
@@ -18,12 +19,12 @@ async function warmAppData(){
   if(appDataPromise)return appDataPromise;
   appDataPromise=(async()=>{
     const jobs=[
-      db.from('sites').select('id,name,address').order('name'),
-      loadCertificateMachineRows()
+      boundedRequest(db.from('sites').select('id,name,address').order('name'),'Loading sites'),
+      boundedRequest(loadCertificateMachineRows(),'Loading certificates')
     ];
-    if(editor())jobs.push(db.from('email_alert_settings').select('recipient_emails,recipient_email').eq('id',1).maybeSingle());
-    if(editor())jobs.push(db.from('ga2_profiles').select('*'),db.from('ga2_settings').select('*').eq('id',1).maybeSingle());
-    if(admin())jobs.push(adminCall({action:'list'}).then(data=>({data})).catch(error=>({error})),db.from('user_sites').select('user_id,site_id'));
+    if(editor())jobs.push(boundedRequest(db.from('email_alert_settings').select('recipient_emails,recipient_email').eq('id',1).maybeSingle(),'Loading email settings'));
+    if(editor())jobs.push(boundedRequest(db.from('ga2_profiles').select('*'),'Loading GA2 forms'),boundedRequest(db.from('ga2_settings').select('*').eq('id',1).maybeSingle(),'Loading GA2 settings'));
+    if(admin())jobs.push(boundedRequest(adminCall({action:'list'}).then(data=>({data})).catch(error=>({error})),'Loading user accounts'),boundedRequest(db.from('user_sites').select('user_id,site_id'),'Loading site access'));
     const results=await Promise.all(jobs),sites=results[0],machines=results[1];
     appDataCache={userId:session.user.id,sites:sites.error?null:sites.data||[],siteError:sites.error||null,machines:machines.error?null:machines.data||[],machineError:machines.error||null};
     let i=2;
@@ -111,6 +112,7 @@ async function siteSummaryDashboard(){
   const expectedRoute=route();
   const warmed=await warmAppData(),result={data:warmed.machines,error:warmed.machineError};
   if(route()!==expectedRoute)return;
+  if(warmed.siteError){shell('<main class="card container"><h1>Could not load sites</h1>'+errBox(warmed.siteError.message)+'<button class="secondary" type="button" data-retry-load>Try again</button></main>','dashboard');root.querySelector('[data-retry-load]').onclick=()=>{clearUserCaches();draw();};return;}
   shell('<main class="card container site-dashboard"><div class="page-title"><div><h1>Dashboard</h1><p>Site overview of equipment certificates</p></div>'+(admin()?'<button class="primary" data-add-site type="button">＋ Add site</button>':'')+'</div>'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+'<section class="dashboard-metrics" aria-label="Certificate totals"><article class="dashboard-metric"><span class="metric-icon site-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><strong id="metric-sites">—</strong><span>Sites</span></div></article><article class="dashboard-metric"><span class="metric-icon cert-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><div><strong id="metric-certificates">—</strong><span>Certificates</span></div></article><article class="dashboard-metric expired"><span class="metric-icon expired-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg></span><div><strong id="metric-expired">—</strong><span>Expired</span></div></article><article class="dashboard-metric due"><span class="metric-icon due-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span><div><strong id="metric-due">—</strong><span>Due within 30 days</span></div></article></section><div class="site-summary-toolbar"><label class="site-summary-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="site-summary-search" type="search" placeholder="Search sites…" aria-label="Search sites"></label></div><div class="table-wrap"><table class="site-summary-table'+(admin()?' has-actions':'')+'" id="site-summary-table"><thead><tr><th>Site</th><th>Certificates</th><th>Expired</th><th>Due soon</th><th>Next expiry</th><th>Open</th>'+(admin()?'<th>Actions</th>':'')+'</tr></thead><tbody><tr><td colspan="'+(admin()?'7':'6')+'">Loading site summary…</td></tr></tbody></table></div></main>','dashboard');notice='';
   const addSiteButton=document.querySelector('[data-add-site]');if(addSiteButton)addSiteButton.addEventListener('click',openAddSiteModal);
   const body=document.querySelector('#site-summary-table tbody');
@@ -301,7 +303,7 @@ async function draw(){
   if(!profile)await loadProfile();
   if(generation!==drawGeneration)return;
   if(!profile||!roleLabel(profile.role)){await db.auth.signOut();session=null;clearUserCaches();return login('This account has not been assigned a portal role. Ask an Admin for access.');}
-  if(!appDataCache||appDataCache.userId!==session.user.id){activeScreenRoute=null;root.innerHTML='<main class="card container"><div class="page-title"><div><h1>Equipment Compliance Portal</h1><p>Loading your sites, certificates and account details…</p></div></div></main>';await warmAppData();}
+  if(!appDataCache||appDataCache.userId!==session.user.id){activeScreenRoute=null;root.innerHTML='<main class="card container"><div class="page-title"><div><h1>Equipment Compliance Portal</h1><p>Loading your sites, certificates and account details…</p></div></div></main>';try{await warmAppData();}catch(error){root.innerHTML='<main class="card container"><h1>Could not load portal data</h1>'+errBox(error.message||'The initial data load failed.')+'<button class="secondary" type="button" data-retry-load>Try again</button></main>';root.querySelector('[data-retry-load]').onclick=()=>{clearUserCaches();draw();};return;}}
   if(generation!==drawGeneration)return;
   const r=route();
   if(restoreCachedScreen(r))return;
