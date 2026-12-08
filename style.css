@@ -150,3 +150,24 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .ga2-weekly-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .ga2-weekly-actions button{min-height:42px}
 @media(max-width:520px){.ga2-weekly-modal{padding:22px 18px}.ga2-weekly-actions{flex-direction:column}.ga2-weekly-actions button{width:100%}}
+
+/* Official GA2 PDF editor */
+.ga2-pdf-intro{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 16px}
+.ga2-pdf-scroll{overflow:auto;max-height:76vh;padding:14px;background:#edf1ed;border:1px solid #d5ded7;border-radius:10px}
+.ga2-pdf-page{position:relative;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.16);line-height:0}
+.ga2-pdf-page canvas{display:block}
+.ga2-pdf-overlay{position:absolute;inset:0;line-height:normal}
+.ga2-pdf-text{position:absolute;box-sizing:border-box;width:100%;height:100%;margin:0;padding:2px 3px;border:1px solid transparent;border-radius:2px;background:rgba(255,255,255,.015);color:#111;font-family:Arial,sans-serif;line-height:1.15;resize:none;outline:none}
+.ga2-pdf-text:hover{background:rgba(255,255,255,.2)}
+.ga2-pdf-text:focus{border-color:#257044;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px #257044}
+.ga2-pdf-text[readonly]{color:#555;background:rgba(240,244,240,.3);cursor:default}
+.ga2-pdf-radio{position:absolute;display:block;margin:0;padding:0;cursor:pointer}
+.ga2-pdf-radio input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ga2-pdf-radio-mark{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#111;font:700 15px/1 Arial,sans-serif;pointer-events:none}
+.ga2-pdf-radio input:checked+.ga2-pdf-radio-mark{display:flex}
+.ga2-pdf-radio input:focus-visible+.ga2-pdf-radio-mark{outline:2px solid #257044;outline-offset:1px;border-radius:50%}
+.ga2-pdf-signature-preview{position:absolute;object-fit:contain;pointer-events:none}
+.ga2-pdf-signature-pad{position:absolute;z-index:5;box-sizing:border-box;border:1px dashed rgba(34,90,54,.55);border-radius:3px;background:rgba(255,255,255,.26);touch-action:none;cursor:crosshair}
+.ga2-pdf-signature-hint{position:absolute;z-index:6;left:0;right:0;bottom:2px;text-align:center;color:#58665c;font:10px/1.2 Arial,sans-serif;pointer-events:none}
+.ga2-pdf-loading{padding:28px;text-align:center;color:#59665d}
+.ga2-pdf-error{margin:12px 0}
