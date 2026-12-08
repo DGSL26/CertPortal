@@ -107,3 +107,4 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .email-site-choice:hover,.email-site-select-all:hover{background:#f3f8f3}
 .email-site-choice input,.email-site-select-all input{flex:0 0 auto;width:17px;height:17px;margin:0;accent-color:var(--green-700)}
 @media(max-width:520px){.email-site-selection{padding:0 12px 5px}.email-site-list-heading{align-items:flex-start;flex-direction:column;gap:3px}}
+.email-alert-counts strong.is-loading{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}.certificate-link-loading{color:var(--muted);font-size:12px}

@@ -2,6 +2,8 @@
   'use strict';
   const scopes = ['User.Read', 'Mail.Send'];
   let outlookClient = null;
+  const signedUrlCache = new Map();
+  const signingRequests = new Map();
 
   function client(config) {
     const clientId = String(config.microsoftMailClientId || '').trim();
@@ -37,15 +39,8 @@
   async function loadRows(db, config, dateInfo) {
     const result = await db.from('machines').select('*').order('order_index', { ascending: true }).order('id', { ascending: true });
     if (result.error) throw result.error;
-    const rows = (result.data || []).map(machine => ({ machine, info: dateInfo(machine.expiry_date) }))
+    return (result.data || []).map(machine => ({ machine, info: dateInfo(machine.expiry_date) }))
       .filter(item => item.info.alert === 'red' || item.info.alert === 'orange');
-    for (const item of rows) {
-      if (!item.machine.certificate_path) continue;
-      const signed = await db.storage.from(config.storageBucket || 'ga1-certificates')
-        .createSignedUrl(item.machine.certificate_path, 604800);
-      if (!signed.error) item.url = signed.data?.signedUrl || '';
-    }
-    return rows;
   }
 
   function emailHtml(rows, esc) {
@@ -100,7 +95,7 @@
 
   function render(deps) {
     const { db, profile, config, shell, esc, dateInfo, canAdmin } = deps;
-    shell(`<main class="card container"><div class="page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div></div><div class="email-alert-summary"><div class="email-alert-counts"><strong id="email-alert-total">—</strong><span>certificates included</span><i></i><strong class="expired-count" id="email-alert-expired">—</strong><span>expired</span><i></i><strong class="soon-count" id="email-alert-soon">—</strong><span>due within 30 days</span></div><div class="email-alert-actions">${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}<button class="primary" id="email-alert-send" type="button" disabled>Send email</button></div></div><p class="email-alert-send-help">Choose your Outlook account when prompted.</p><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-recipient-list-heading"><h2 id="email-recipient-list-title">Email recipients</h2><span id="email-recipient-selection-count"></span></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></section><section class="email-site-selection" aria-labelledby="email-site-list-title"><div class="email-site-list-heading"><h2 id="email-site-list-title">Sites to include</h2><span id="email-site-selection-count"></span></div><div id="email-alert-sites"><p class="version">Loading sites…</p></div></section><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates at selected sites are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
+    shell(`<main class="card container"><div class="page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div></div><div class="email-alert-summary"><div class="email-alert-counts"><strong class="is-loading" id="email-alert-total">Loading</strong><span>certificates included</span><i></i><strong class="expired-count is-loading" id="email-alert-expired">Loading</strong><span>expired</span><i></i><strong class="soon-count is-loading" id="email-alert-soon">Loading</strong><span>due within 30 days</span></div><div class="email-alert-actions">${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit email recipients</button>' : ''}<button class="primary" id="email-alert-send" type="button" disabled>Send email</button></div></div><p class="email-alert-send-help">Choose your Outlook account when prompted.</p><p id="email-alert-status" class="email-alert-status" role="status" aria-live="polite"></p><section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-recipient-list-heading"><h2 id="email-recipient-list-title">Email recipients</h2><span id="email-recipient-selection-count"></span></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></section><section class="email-site-selection" aria-labelledby="email-site-list-title"><div class="email-site-list-heading"><h2 id="email-site-list-title">Sites to include</h2><span id="email-site-selection-count"></span></div><div id="email-alert-sites"><p class="version">Loading sites…</p></div></section><div class="email-alert-heading"><h2>Included certificates</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>Certificate</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div><p class="version">Only expired and due-within-30-days certificates at selected sites are included. Certificate links expire after seven days.</p></main>`, 'email-alerts');
     const status = document.getElementById('email-alert-status');
     const tableBody = document.getElementById('email-alert-rows');
     const recipientList = document.getElementById('email-alert-recipients');
@@ -118,9 +113,12 @@
 
     async function loadSettingsAndRows() {
       try {
-        const saved = await db.from('email_alert_settings').select('recipient_emails,recipient_email').eq('id', 1).maybeSingle();
+        const [saved, siteResult, loadedRows] = await Promise.all([
+          db.from('email_alert_settings').select('recipient_emails,recipient_email').eq('id', 1).maybeSingle(),
+          db.from('sites').select('id,name').order('name'),
+          loadRows(db, config, dateInfo)
+        ]);
         if (saved.error) throw saved.error;
-        const siteResult = await db.from('sites').select('id,name').order('name');
         if (siteResult.error) throw siteResult.error;
         sites = siteResult.data || [];
         selectedSites = new Set(sites.map(site => String(site.id)));
@@ -130,8 +128,9 @@
         selectedRecipients = new Set(recipients);
         drawRecipients();
         drawSites();
-        rows = await loadRows(db, config, dateInfo);
+        rows = loadedRows;
         drawRows();
+        fillVisibleCertificateLinks();
         updateSendButton();
       } catch (error) {
         recipientList.innerHTML = `<p class="error">${esc(error.message || 'Could not load email recipients.')}</p>`;
@@ -212,14 +211,28 @@
       document.getElementById('email-alert-total').textContent = visibleRows.length;
       document.getElementById('email-alert-expired').textContent = expired;
       document.getElementById('email-alert-soon').textContent = soon;
+      document.querySelectorAll('.email-alert-counts strong').forEach(element => element.classList.remove('is-loading'));
       if (!visibleRows.length) {
         const message = rows.length ? 'No expired or due-soon certificates match the selected sites.' : 'There are no expired or due-soon certificates right now.';
         tableBody.innerHTML = `<tr><td colspan="7"><div class="email-alert-empty">${message}</div></td></tr>`;
         updateSendButton();
         return;
       }
-      tableBody.innerHTML = visibleRows.map(({ machine: m, info, url }) => `<tr><td>${esc(m.machine_id)}</td><td>${esc(m.type)}</td><td>${esc(m.location)}</td><td>${esc(m.operator)}</td><td>${esc(info.display)}</td><td><span class="email-alert-status-badge ${info.alert}">${info.alert === 'red' ? 'Expired' : 'Due within 30 days'}</span></td><td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">View PDF ↗</a>` : 'No file uploaded'}</td></tr>`).join('');
+      tableBody.innerHTML = visibleRows.map(({ machine: m, info, url }) => {const cached=m.certificate_path&&signedUrlCache.get(m.certificate_path);const certificateUrl=url||(cached&&cached.expiresAt>Date.now()?cached.url:'');return `<tr><td>${esc(m.machine_id)}</td><td>${esc(m.type)}</td><td>${esc(m.location)}</td><td>${esc(m.operator)}</td><td>${esc(info.display)}</td><td><span class="email-alert-status-badge ${info.alert}">${info.alert === 'red' ? 'Expired' : 'Due within 30 days'}</span></td><td data-email-certificate="${esc(m.id)}">${certificateUrl?`<a href="${esc(certificateUrl)}" target="_blank" rel="noopener">View PDF ↗</a>`:m.certificate_path?'<span class="certificate-link-loading">Preparing PDF link…</span>':'No file uploaded'}</td></tr>`;}).join('');
+      fillVisibleCertificateLinks();
       updateSendButton();
+    }
+
+    function fillVisibleCertificateLinks() {
+      const visibleRows=selectedRows();
+      visibleRows.forEach(item=>{
+        const path=item.machine.certificate_path;if(!path||item.url)return;
+        const cell=Array.from(tableBody.querySelectorAll('[data-email-certificate]')).find(element=>element.dataset.emailCertificate===String(item.machine.id));if(!cell)return;
+        const cached=signedUrlCache.get(path);if(cached&&cached.expiresAt>Date.now()){item.url=cached.url;cell.innerHTML=`<a href="${esc(item.url)}" target="_blank" rel="noopener">View PDF ↗</a>`;return;}
+        let request=signingRequests.get(path);
+        if(!request){request=db.storage.from(config.storageBucket||'ga1-certificates').createSignedUrl(path,604800).then(result=>{if(result.error)throw result.error;const url=result.data?.signedUrl||'';if(!url)throw Error('No signed link was returned.');signedUrlCache.set(path,{url,expiresAt:Date.now()+6*24*60*60*1000});return url;}).finally(()=>signingRequests.delete(path));signingRequests.set(path,request);}
+        request.then(url=>{item.url=url;const current=Array.from(tableBody.querySelectorAll('[data-email-certificate]')).find(element=>element.dataset.emailCertificate===String(item.machine.id));if(current)current.innerHTML=`<a href="${esc(url)}" target="_blank" rel="noopener">View PDF ↗</a>`;}).catch(()=>{const current=Array.from(tableBody.querySelectorAll('[data-email-certificate]')).find(element=>element.dataset.emailCertificate===String(item.machine.id));if(current)current.textContent='Unavailable';});
+      });
     }
 
     function openRecipientEditor() {
