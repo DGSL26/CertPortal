@@ -1,1 +1,1 @@
-window.GA1_CONFIG = {"supabaseUrl":"https://mvwkorvyqixkrrjycmlb.supabase.co","publishableKey":"sb_publishable_HL6qAxbhVD0WHl_03y8aWQ_UP1_kU9o","storageBucket":"ga1-certificates","storagePrefix":"uploads","roleTable":"app_users","adminFunction":"ga1-admin"};
+window.GA1_CONFIG = {"supabaseUrl":"https://mvwkorvyqixkrrjycmlb.supabase.co","publishableKey":"sb_publishable_HL6qAxbhVD0WHl_03y8aWQ_UP1_kU9o","storageBucket":"ga1-certificates","storagePrefix":"uploads","roleTable":"app_users","adminFunction":"ga1-admin","microsoftMailClientId":"766b9298-9e69-4225-8999-d54a4d3838c2"};
