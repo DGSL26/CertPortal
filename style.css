@@ -139,3 +139,14 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .email-alert-send-help{margin:8px 0 0;text-align:center;color:var(--muted);font-size:13px}
 .email-alert-status{min-height:20px;margin:8px 0 14px;color:var(--green-900)}
 @media(max-width:700px){.email-alert-metrics{grid-template-columns:1fr;gap:9px}.email-alert-metric{min-height:68px;padding:12px 15px}.email-alert-metric strong{font-size:27px}.email-selection-heading{align-items:flex-start}.email-selection-title{flex-wrap:wrap}.email-selection-title h2{font-size:18px}.email-recipient-selection,.email-site-selection{padding:0 11px 6px}.email-alert-send-wrap #email-alert-send{width:100%}.email-alert-page-title{align-items:flex-start}}
+
+/* Friday GA2 weekly update and download prompts. */
+.ga2-weekly-backdrop{position:fixed;inset:0;z-index:14000;display:flex;align-items:center;justify-content:center;padding:18px;background:#10201899}
+.ga2-weekly-modal{width:min(540px,100%);padding:28px;background:#fff;border:1px solid #d6ded7;border-radius:14px;box-shadow:0 18px 50px #0005;color:var(--ink)}
+.ga2-weekly-kicker{display:block;margin-bottom:8px;color:var(--green-700);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.ga2-weekly-modal h2{margin:0 0 10px;color:var(--green-900);font-size:25px}
+.ga2-weekly-modal>p{margin:0 0 20px;color:var(--muted);line-height:1.55}
+.ga2-weekly-error{margin:0 0 12px;color:#a00016;font-size:14px}
+.ga2-weekly-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.ga2-weekly-actions button{min-height:42px}
+@media(max-width:520px){.ga2-weekly-modal{padding:22px 18px}.ga2-weekly-actions{flex-direction:column}.ga2-weekly-actions button{width:100%}}
