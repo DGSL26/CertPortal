@@ -140,7 +140,8 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .site-filter-label{align-self:end;margin:0;min-width:0;color:var(--muted);font-size:13px;font-weight:700;line-height:1.2}
 .site-filter-label select{height:44px;margin-top:4px;padding-top:8px;padding-bottom:8px}
 .view-menu-wrap{position:relative;align-self:end}
-.view-menu-trigger{height:44px;min-width:112px;justify-content:space-between}
+.view-menu-trigger{height:44px;min-width:50px;width:50px;justify-content:center;gap:4px;padding:0 7px!important}
+.view-menu-trigger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .view-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:30;min-width:180px;padding:5px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 8px 20px #14281b24}
 .view-menu button{display:flex;width:100%;justify-content:flex-start;padding:9px 11px!important;border-radius:5px!important;background:#fff!important;color:var(--ink)!important;text-align:left;font-weight:500}
 .view-menu button:hover,.view-menu button:focus-visible{background:#eef5ed!important;color:var(--green-900)!important}
@@ -317,14 +318,14 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 
 /* Phone navigation: keep primary destinations visible without a sideways tab strip. */
 .mobile-bottom-nav{display:none}
-.mobile-serial-prefix,.mobile-card-status,.mobile-expiry-status,.mobile-certificate-label{display:none}
+.mobile-serial-prefix,.mobile-status-pill,.mobile-expiry-status,.mobile-certificate-label{display:none}
 @media(max-width:700px){
-  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .topbar>.nav{display:none!important}
-  .mobile-bottom-nav{position:fixed;z-index:1200;right:0;bottom:0;left:0;display:flex;align-items:stretch;justify-content:space-around;gap:2px;min-height:64px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));border-top:1px solid #d6ded7;background:#fff;box-shadow:0 -4px 14px #14281b12}
+  .mobile-bottom-nav{position:fixed;z-index:1200;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));left:8px;display:flex;align-items:stretch;justify-content:space-around;gap:2px;min-height:64px;padding:4px 6px;border:1px solid #d6ded7;border-radius:16px;background:#fff;box-shadow:0 3px 14px #14281b20;box-sizing:border-box}
   .mobile-bottom-nav>a,.mobile-nav-more>.mobile-nav-more-trigger{min-width:0;min-height:52px;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 2px;border:0;border-radius:8px;background:transparent;color:#5e6b62;text-decoration:none;font-size:10px;font-weight:600;white-space:nowrap}
   .mobile-bottom-nav>a.active,.mobile-nav-more>.mobile-nav-more-trigger.active{background:#edf5e9;color:#174a2d}
-  .mobile-nav-icon{height:24px;min-width:24px;display:grid;place-items:center;font-size:19px;line-height:1}
+  .mobile-nav-icon{height:24px;min-width:24px;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI Emoji",sans-serif;font-size:19px;line-height:1}
   .mobile-nav-more{position:relative;display:flex;flex:1 1 0;min-width:0}
   .mobile-nav-more-menu{position:absolute;right:6px;bottom:calc(100% + 9px);width:min(230px,calc(100vw - 20px));padding:7px;border:1px solid #d6ded7;border-radius:12px;background:#fff;box-shadow:0 10px 28px #14281b2b}
   .mobile-nav-more-menu[hidden]{display:none!important}
@@ -340,6 +341,13 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   .account-trigger .avatar{width:38px;height:38px;border:1px solid #dfe8df;background:#f2f6f2;color:#123b25}
   .certificate-status-tabs{justify-content:space-between;overflow:visible;white-space:normal}
   .certificate-status-tabs button{min-width:0;flex:1 1 0;justify-content:center;gap:4px;padding:8px 4px!important;font-size:12px;line-height:1.15;white-space:normal;text-align:center}
+  input:not(.ga2-pdf-text),select,textarea:not(.ga2-pdf-text){font-size:16px!important}
+  input:not(.ga2-pdf-text),select,textarea:not(.ga2-pdf-text),button{touch-action:manipulation}
+  .certificate-search{height:46px}
+  .certificate-search input.search{font-size:16px!important;touch-action:manipulation}
+  .certificate-search>button{flex:0 0 30px;width:30px;height:30px;min-height:30px!important;display:grid;place-items:center;padding:0!important;border-radius:50%!important;background:transparent!important;color:#56645a!important}
+  .certificate-search>button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  .view-menu-trigger{min-width:50px;width:50px;min-height:44px}
 
   /* Certificate rows become readable equipment cards on phones. */
   .certificates-table-wrap{overflow:visible!important}
@@ -365,10 +373,10 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   #machines tbody td:nth-child(4)::before,#machines tbody td:nth-child(5)::before{color:#5e6b62;font-size:10px;font-weight:500}
   #machines .mobile-serial-prefix{display:inline;color:#5e6b62;font-size:10px;font-weight:500}
   #machines .mobile-plant-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #machines .mobile-card-status{display:inline-flex;flex:0 0 auto;max-width:48%;padding:7px 8px;border-radius:999px;font-size:10px;font-weight:600;line-height:1.15;white-space:nowrap}
-  #machines .mobile-card-status.expired{background:#fde9eb;color:#bd2635}
-  #machines .mobile-card-status.due{background:#fff2d6;color:#875600}
-  #machines .mobile-card-status.current{background:#e8f2ea;color:#205d39}
+  #machines .mobile-status-pill{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.2}
+  #machines .mobile-status-pill.expired{background:#fde9eb;color:#bd2635}
+  #machines .mobile-status-pill.due{background:#fff2d6;color:#875600}
+  #machines .mobile-status-pill.current{background:#e8f2ea;color:#205d39}
   #machines .desktop-expiry,#machines .desktop-certificate-label{display:none!important}
   #machines .mobile-expiry-status{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
   #machines .mobile-expiry-status>div{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.3}
