@@ -45,19 +45,20 @@ async function loadOptionalAppData(userId){
 async function ensureOptionalAppData(){await warmAppData();if(optionalDataPromise)await optionalDataPromise;return appDataCache;}
 async function loadCertificateLinks(rows,tbody){
   const cells=new Map(Array.from(tbody.querySelectorAll('[data-certificate-for]')).map(cell=>[String(cell.dataset.certificateFor),cell]));
+  const certificateLink=url=>'<a href="'+esc(url)+'" target="_blank" rel="noopener"><span class="desktop-certificate-label">View ↗</span><span class="mobile-certificate-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>View certificate</span></a>';
   const pending=[];
   for(const machine of rows){
     if(!machine.certificate_path)continue;
     const cell=cells.get(String(machine.id));if(!cell)continue;
     const cached=certificateUrlCache.get(machine.certificate_path);
-    if(cached&&cached.expiresAt>Date.now()){cell.innerHTML='<a href="'+esc(cached.url)+'" target="_blank" rel="noopener">View ↗</a>';}
+    if(cached&&cached.expiresAt>Date.now()){cell.innerHTML=certificateLink(cached.url);}
     else pending.push({machine,cell});
   }
   await Promise.all(pending.map(async item=>{
     const signed=await db.storage.from(bucket).createSignedUrl(item.machine.certificate_path,600);
     if(signed.error||!signed.data?.signedUrl){item.cell.textContent='Unavailable';return;}
     const url=signed.data.signedUrl;certificateUrlCache.set(item.machine.certificate_path,{url,expiresAt:Date.now()+540000});
-    item.cell.innerHTML='<a href="'+esc(url)+'" target="_blank" rel="noopener">View ↗</a>';
+    item.cell.innerHTML=certificateLink(url);
   }));
 }
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -104,11 +105,11 @@ async function dashboard(page){
   tb.innerHTML='';
   if(!rows.length)tb.innerHTML='<tr><td colspan="8"><div class="empty-state">No equipment is assigned to this site yet.</div></td></tr>';
   for(let i=0;i<rows.length;i++){
-    const machine=rows[i],di=dateInfo(machine.expiry_date),cachedUrl=machine.certificate_path&&certificateUrlCache.get(machine.certificate_path),file=machine.certificate_path?(cachedUrl&&cachedUrl.expiresAt>Date.now()?'<a href="'+esc(cachedUrl.url)+'" target="_blank" rel="noopener">View ↗</a>':'<span class="certificate-link-loading">Preparing PDF link…</span>'):'';
+    const machine=rows[i],di=dateInfo(machine.expiry_date),cachedUrl=machine.certificate_path&&certificateUrlCache.get(machine.certificate_path),file=machine.certificate_path?(cachedUrl&&cachedUrl.expiresAt>Date.now()?'<a href="'+esc(cachedUrl.url)+'" target="_blank" rel="noopener"><span class="desktop-certificate-label">View ↗</span><span class="mobile-certificate-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>View certificate</span></a>':'<span class="certificate-link-loading">Preparing PDF link…</span>'):'',expiryDate=new Date(String(machine.expiry_date||'').slice(0,10)+'T00:00:00'),shortExpiry=Number.isNaN(expiryDate.getTime())?'':new Intl.DateTimeFormat('en-IE',{day:'numeric',month:'short'}).format(expiryDate),statusShort=di.alert==='red'?'Expired':di.alert==='orange'?'Due soon':'In date',statusLong=di.alert==='red'?'Expired':di.alert==='orange'?'Due within 30 days':'In date';
     const tr=document.createElement('tr');tr.dataset.id=machine.id;tr.dataset.item=machine.order_index||i+1;tr.dataset.expiry=di.display;tr.dataset.status=di.alert==='red'?'expired':di.alert==='orange'?'due':'current';
     const drag=editor()&&currentSiteFilter==='all'?'<span class="drag-handle">☰</span>':'';
     const actions=editor()?'<div class="icon-actions"><a class="icon-action" href="#/edit/'+encodeURIComponent(machine.id)+'" aria-label="Edit certificate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span class="action-tooltip" role="tooltip">Edit</span></a><button class="icon-action" type="button" data-move="'+esc(machine.id)+'" aria-label="Move equipment to another site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3-3"/><path d="m19 8-3 3"/><path d="M20 16H5l3 3"/><path d="m5 16 3-3"/></svg><span class="action-tooltip" role="tooltip">Move</span></button><button class="icon-action delete" type="button" data-delete="'+esc(machine.id)+'" aria-label="Delete certificate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="m5 7 1 14h12l1-14"/><path d="M9 7V4h6v3"/></svg><span class="action-tooltip" role="tooltip">Delete</span></button></div>':'';
-    tr.innerHTML='<td>'+drag+esc(machine.order_index||i+1)+'</td><td>'+esc(machine.machine_id)+'</td><td>'+esc(machine.type)+'</td><td>'+esc(machine.location)+'</td><td>'+esc(machine.operator)+'</td><td><span class="'+(di.alert?'expiry '+di.alert:'')+'">'+esc(di.display)+'</span></td><td data-certificate-for="'+esc(machine.id)+'">'+file+'</td><td class="row-actions">'+actions+'</td>';tb.appendChild(tr);
+    tr.innerHTML='<td>'+drag+esc(machine.order_index||i+1)+'</td><td><span class="mobile-serial-prefix">S/N</span>'+esc(machine.machine_id)+'</td><td><span class="mobile-plant-name">'+esc(machine.type)+'</span><span class="mobile-card-status '+(di.alert==='red'?'expired':di.alert==='orange'?'due':'current')+'">'+esc(statusShort)+(shortExpiry?' · '+esc(shortExpiry):'')+'</span></td><td>'+esc(machine.location)+'</td><td>'+esc(machine.operator)+'</td><td><span class="expiry desktop-expiry '+(di.alert?' '+di.alert:'')+'">'+esc(di.display)+'</span><div class="mobile-expiry-status"><div><span class="mobile-detail-label">Expiry date</span><span>'+esc(di.display)+'</span></div><div><span class="mobile-detail-label">Status</span><span>'+esc(statusLong)+'</span></div></div></td><td data-certificate-for="'+esc(machine.id)+'">'+file+'</td><td class="row-actions">'+actions+'</td>';tb.appendChild(tr);
   }
   loadCertificateLinks(rows,tb).catch(error=>console.warn('Could not prepare certificate links:',error));
   const applyCertificateFilters=()=>{currentCertificateSearch=searchInput.value;clearSearch.hidden=!currentCertificateSearch;const query=currentCertificateSearch.trim().toLowerCase();let visible=0;tb.querySelectorAll('tr[data-status]').forEach(row=>{const statusMatches=currentCertificateStatus==='all'||row.dataset.status===currentCertificateStatus,searchMatches=!query||row.innerText.toLowerCase().includes(query),show=statusMatches&&searchMatches;row.style.display=show?'':'none';if(show)visible++;});let empty=tb.querySelector('[data-filter-empty]');if(rows.length&&visible===0){if(!empty){empty=document.createElement('tr');empty.dataset.filterEmpty='true';empty.innerHTML='<td colspan="8"><div class="empty-state">No certificates match these filters.</div></td>';tb.appendChild(empty);}}else if(empty)empty.remove();};
