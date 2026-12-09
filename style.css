@@ -314,3 +314,86 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   .metric-icon{flex-basis:28px;width:28px;height:28px}
   .email-alert-counts{flex-wrap:wrap}
 }
+
+/* Phone navigation: keep primary destinations visible without a sideways tab strip. */
+.mobile-bottom-nav{display:none}
+@media(max-width:700px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .topbar>.nav{display:none!important}
+  .mobile-bottom-nav{position:fixed;z-index:1200;right:0;bottom:0;left:0;display:flex;align-items:stretch;justify-content:space-around;gap:2px;min-height:64px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));border-top:1px solid #d6ded7;background:#fff;box-shadow:0 -4px 14px #14281b12}
+  .mobile-bottom-nav>a,.mobile-nav-more>.mobile-nav-more-trigger{min-width:0;min-height:52px;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 2px;border:0;border-radius:8px;background:transparent;color:#5e6b62;text-decoration:none;font-size:10px;font-weight:600;white-space:nowrap}
+  .mobile-bottom-nav>a.active,.mobile-nav-more>.mobile-nav-more-trigger.active{background:#edf5e9;color:#174a2d}
+  .mobile-nav-icon{height:24px;min-width:24px;display:grid;place-items:center;font-size:19px;line-height:1}
+  .mobile-nav-more{position:relative;display:flex;flex:1 1 0;min-width:0}
+  .mobile-nav-more-menu{position:absolute;right:6px;bottom:calc(100% + 9px);width:min(230px,calc(100vw - 20px));padding:7px;border:1px solid #d6ded7;border-radius:12px;background:#fff;box-shadow:0 10px 28px #14281b2b}
+  .mobile-nav-more-menu[hidden]{display:none!important}
+  .mobile-nav-more-menu a{min-height:46px;display:flex;align-items:center;gap:11px;padding:8px 11px;border-radius:8px;color:#174a2d;text-decoration:none;font-size:14px;font-weight:600}
+  .mobile-nav-more-menu a[aria-current=page]{background:#edf5e9}
+  .mobile-nav-more-menu a span{width:24px;text-align:center;font-size:18px}
+
+  .page-title{align-items:flex-start;flex-direction:row;justify-content:space-between;gap:8px}
+  .page-title>div{min-width:0;flex:1 1 auto}
+  .page-title>.button{width:auto;min-height:40px;flex:0 0 auto;padding:8px 10px;font-size:12px}
+  .certificate-status-tabs{justify-content:space-between;overflow:visible;white-space:normal}
+  .certificate-status-tabs button{min-width:0;flex:1 1 0;justify-content:center;gap:4px;padding:8px 4px!important;font-size:12px;line-height:1.15;white-space:normal;text-align:center}
+
+  /* Certificate rows become readable equipment cards on phones. */
+  .certificates-table-wrap{overflow:visible!important}
+  #machines{width:100%;min-width:0!important;table-layout:auto;border-spacing:0}
+  #machines thead,.ga2-table thead,.users-table thead,.site-summary-table thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  #machines tbody,.ga2-table tbody,.users-table tbody,.site-summary-table tbody{display:grid;grid-template-columns:1fr;gap:10px}
+  #machines tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"plant plant" "serial serial" "site operator" "expiry certificate" "actions actions";overflow:hidden;margin:0;border:1px solid #d6ded7;border-radius:10px;background:#fff;box-shadow:0 2px 6px #14281b0b}
+  #machines tbody tr:nth-child(even),#machines tbody tr:hover{background:#fff}
+  #machines tbody tr[hidden]{display:none!important}
+  #machines tbody td{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 10px;overflow:visible;border:0;white-space:normal;text-overflow:clip;font-size:13px}
+  #machines tbody td:first-child{display:none}
+  #machines tbody td:nth-child(2){grid-area:serial}
+  #machines tbody td:nth-child(3){grid-area:plant;padding-top:12px;color:#123b25;font-size:15px;font-weight:700}
+  #machines tbody td:nth-child(4){grid-area:site}
+  #machines tbody td:nth-child(5){grid-area:operator}
+  #machines tbody td:nth-child(6){grid-area:expiry}
+  #machines tbody td:nth-child(7){grid-area:certificate}
+  #machines tbody td:nth-child(8){grid-area:actions;flex-direction:row;align-items:center;justify-content:flex-end;min-height:52px;padding:4px 8px;border-top:1px solid #edf0ed}
+  #machines tbody td:nth-child(2)::before{content:"Plant S/N"}
+  #machines tbody td:nth-child(3)::before{content:"Plant";color:#5e6b62;font-size:11px;font-weight:500}
+  #machines tbody td:nth-child(4)::before{content:"Site"}
+  #machines tbody td:nth-child(5)::before{content:"Operator"}
+  #machines tbody td:nth-child(6)::before{content:"Expiry date"}
+  #machines tbody td:nth-child(7)::before{content:"Certificate"}
+  #machines tbody td:nth-child(8)::before{content:"Actions";margin-right:auto}
+  #machines tbody td:nth-child(n+2):nth-child(-n+8)::before{color:#5e6b62;font-size:11px;font-weight:500}
+  #machines tbody td:nth-child(3)::before{color:#5e6b62;font-size:11px}
+  #machines tbody td[colspan]{grid-column:1/-1;display:block;padding:14px}
+  #machines .icon-actions{gap:2px}
+  #machines .icon-action{width:40px;height:40px}
+  #machines .action-tooltip{display:none}
+
+  /* Keep the dashboard and GA2 register usable without squeezing their columns. */
+  .site-summary-table,.ga2-table,.users-table{width:100%;min-width:0!important;table-layout:auto}
+  .site-summary-table tbody tr,.ga2-table tbody tr,.users-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;margin:0;border:1px solid #d6ded7;border-radius:10px;background:#fff}
+  .site-summary-table tbody tr[hidden],.ga2-table tbody tr[hidden],.users-table tbody tr[hidden]{display:none!important}
+  .site-summary-table tbody td,.ga2-table tbody td,.users-table tbody td{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:9px 10px;overflow-wrap:anywhere;white-space:normal;overflow:visible;text-overflow:clip;border:0;font-size:13px}
+  .site-summary-table tbody td:first-child,.ga2-table tbody td:nth-child(2),.users-table tbody td:first-child{grid-column:1/-1;color:#123b25;font-size:15px;font-weight:700}
+  .site-summary-table tbody td:nth-child(1)::before{content:"Site"}
+  .site-summary-table tbody td:nth-child(2)::before{content:"Certificates"}
+  .site-summary-table tbody td:nth-child(3)::before{content:"Expired"}
+  .site-summary-table tbody td:nth-child(4)::before{content:"Due soon"}
+  .site-summary-table tbody td:nth-child(5)::before{content:"Next expiry"}
+  .site-summary-table tbody td:nth-child(6){grid-column:1/-1}
+  .site-summary-table tbody td:nth-child(6)::before{content:""}
+  .site-summary-table tbody td:nth-child(7){grid-column:1/-1;align-items:flex-end}
+  .site-summary-table tbody td[colspan],.ga2-table tbody td[colspan],.users-table tbody td[colspan]{grid-column:1/-1;display:block}
+  .ga2-table tbody td:nth-child(1)::before{content:"Plant S/N"}
+  .ga2-table tbody td:nth-child(2)::before{content:"Plant"}
+  .ga2-table tbody td:nth-child(3)::before{content:"Location"}
+  .ga2-table tbody td:nth-child(4)::before{content:"GA2 status"}
+  .ga2-table tbody td:nth-child(5)::before{content:"Setup"}
+  .ga2-table tbody td:nth-child(5){grid-column:1/-1;align-items:flex-start}
+  .users-table tbody td:nth-child(1)::before{content:"Email"}
+  .users-table tbody td:nth-child(2)::before{content:"Role"}
+  .users-table tbody td:nth-child(3)::before{content:"Change role"}
+  .users-table tbody td:nth-child(4)::before{content:"Remove"}
+  .site-summary-table tbody td::before,.ga2-table tbody td::before,.users-table tbody td::before{color:#5e6b62;font-size:11px;font-weight:500}
+  .site-summary-table .site-open-button{width:100%;justify-content:center}
+  .site-summary-table .row-actions{align-items:flex-end}
+}
