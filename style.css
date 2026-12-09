@@ -96,6 +96,14 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .site-modal .actions{justify-content:flex-end;margin-bottom:0}
 .site-history-empty{padding:16px;background:#f7f9f7;border-radius:8px;color:var(--muted)}
 .site-admin-panel{margin:20px 0;padding:20px;border:1px solid var(--line);border-radius:11px;background:#fbfdfb}
+.admin-create-user-panel{margin:18px 0 26px;padding:20px;border:1px solid var(--line);border-radius:11px;background:#fbfdfb}
+.admin-create-user-panel h2{margin:0 0 6px;font-size:21px}
+.admin-create-user-panel>p{margin:0 0 16px;color:var(--muted)}
+.admin-user-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px}
+.admin-user-form label{margin:0;color:var(--muted);font-size:14px;font-weight:700}
+.admin-user-form input,.admin-user-form select{display:block;margin-top:5px;color:var(--ink)}
+.admin-user-form-actions{grid-column:1/-1}
+@media(max-width:600px){.admin-user-form{grid-template-columns:1fr}.admin-user-form-actions{grid-column:auto}}
 .site-admin-panel h2{font-size:21px;margin:0 0 12px}
 .site-add-form{display:grid;grid-template-columns:1fr 1.5fr auto;align-items:end;gap:14px}
 .site-add-form label{margin:0;color:var(--muted);font-size:13px;font-weight:700}
