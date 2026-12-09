@@ -119,6 +119,7 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 
 /* Certificate filter controls: aligned search, site selector and compact View menu. */
 .site-toolbar.find-certificates{display:grid;grid-template-columns:minmax(260px,1.35fr) minmax(190px,.75fr) auto;align-items:end;gap:10px;margin:18px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb}
+.certificates-table-wrap{height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:clip!important}
 .certificate-search{display:flex;align-items:center;gap:9px;height:44px;min-width:0;padding:0 10px;border:1px solid #c7d2c9;border-radius:7px;background:#fff;color:var(--muted)}
 .certificate-search:focus-within{outline:3px solid #9aca3c55;border-color:var(--green-600)}
 .certificate-search>svg{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
