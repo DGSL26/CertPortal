@@ -334,6 +334,9 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   .page-title{align-items:flex-start;flex-direction:row;justify-content:space-between;gap:8px}
   .page-title>div{min-width:0;flex:1 1 auto}
   .page-title>.button{width:auto;min-height:40px;flex:0 0 auto;padding:8px 10px;font-size:12px}
+  .account-trigger{width:42px;height:42px;min-width:42px;min-height:42px;justify-content:center;padding:2px!important;border:0!important;background:transparent!important}
+  .account-trigger .account-copy,.account-trigger .chevron{display:none!important}
+  .account-trigger .avatar{width:38px;height:38px;border:1px solid #dfe8df;background:#f2f6f2;color:#123b25}
   .certificate-status-tabs{justify-content:space-between;overflow:visible;white-space:normal}
   .certificate-status-tabs button{min-width:0;flex:1 1 0;justify-content:center;gap:4px;padding:8px 4px!important;font-size:12px;line-height:1.15;white-space:normal;text-align:center}
 
@@ -342,7 +345,7 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   #machines{width:100%;min-width:0!important;table-layout:auto;border-spacing:0}
   #machines thead,.ga2-table thead,.users-table thead,.site-summary-table thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   #machines tbody,.ga2-table tbody,.users-table tbody,.site-summary-table tbody{display:grid;grid-template-columns:1fr;gap:10px}
-  #machines tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"plant plant" "serial serial" "site operator" "expiry certificate" "actions actions";overflow:hidden;margin:0;border:1px solid #d6ded7;border-radius:10px;background:#fff;box-shadow:0 2px 6px #14281b0b}
+  #machines tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"plant expiry" "serial serial" "site operator" "certificate actions";overflow:hidden;margin:0;border:1px solid #d6ded7;border-radius:10px;background:#fff;box-shadow:0 2px 6px #14281b0b}
   #machines tbody tr:nth-child(even),#machines tbody tr:hover{background:#fff}
   #machines tbody tr[hidden]{display:none!important}
   #machines tbody td{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 10px;overflow:visible;border:0;white-space:normal;text-overflow:clip;font-size:13px}
@@ -351,18 +354,21 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   #machines tbody td:nth-child(3){grid-area:plant;padding-top:12px;color:#123b25;font-size:15px;font-weight:700}
   #machines tbody td:nth-child(4){grid-area:site}
   #machines tbody td:nth-child(5){grid-area:operator}
-  #machines tbody td:nth-child(6){grid-area:expiry}
+  #machines tbody td:nth-child(6){grid-area:expiry;align-items:flex-end;padding:10px 10px 0 4px}
   #machines tbody td:nth-child(7){grid-area:certificate}
-  #machines tbody td:nth-child(8){grid-area:actions;flex-direction:row;align-items:center;justify-content:flex-end;min-height:52px;padding:4px 8px;border-top:1px solid #edf0ed}
+  #machines tbody td:nth-child(8){grid-area:actions;flex-direction:row;align-items:center;justify-content:flex-end;min-height:48px;padding:4px 8px;border-top:1px solid #edf0ed}
   #machines tbody td:nth-child(2)::before{content:"Plant S/N"}
   #machines tbody td:nth-child(3)::before{content:"Plant";color:#5e6b62;font-size:11px;font-weight:500}
   #machines tbody td:nth-child(4)::before{content:"Site"}
   #machines tbody td:nth-child(5)::before{content:"Operator"}
-  #machines tbody td:nth-child(6)::before{content:"Expiry date"}
+  #machines tbody td:nth-child(6)::before{content:"Expiry"}
   #machines tbody td:nth-child(7)::before{content:"Certificate"}
-  #machines tbody td:nth-child(8)::before{content:"Actions";margin-right:auto}
+  #machines tbody td:nth-child(8)::before{content:none}
   #machines tbody td:nth-child(n+2):nth-child(-n+8)::before{color:#5e6b62;font-size:11px;font-weight:500}
   #machines tbody td:nth-child(3)::before{color:#5e6b62;font-size:11px}
+  #machines tbody td:nth-child(6) .expiry{align-self:flex-end;width:auto;padding:4px 7px;border-radius:6px;font-size:11px}
+  #machines tbody td:nth-child(7){padding-left:10px}
+  #machines tbody td:nth-child(8){border-top:0}
   #machines tbody td[colspan]{grid-column:1/-1;display:block;padding:14px}
   #machines .icon-actions{gap:2px}
   #machines .icon-action{width:40px;height:40px}
