@@ -229,16 +229,31 @@ async function sitesPage(){
 }
 async function adminCall(data){const x=await db.functions.invoke(cfg.adminFunction||'ga1-admin',{body:data});if(x.error){let message=x.error.message||'The account request failed.';const response=x.error.context;if(response&&typeof response.json==='function'){try{const body=await response.clone().json();if(body&&body.error)message=body.error;}catch(_){try{const body=await response.clone().text();if(body)message=body;}catch(__){}}}throw Error(message);}if(x.data&&x.data.error)throw Error(x.data.error);return x.data;}
 async function adminPage(){
-  shell('<main class="card container"><div class="page-title"><div><h1>Manage user accounts</h1><p>Create accounts and manage roles for CertPortal users.</p></div></div>'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+'<section class="admin-create-user-panel"><h2>Add a person</h2><p>You set their password. No email will be sent; share the login details with them yourself.</p><form id="create-user" class="admin-user-form"><label>Email address<input type="email" name="email" autocomplete="off" required></label><label>Role<select name="role"><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="admin">Admin</option></select></label><label>Password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label><label>Confirm password<input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required></label><div class="admin-user-form-actions"><button type="submit">Create account</button></div></form><div id="admin-error"></div></section><h2>Accounts</h2><div class="table-wrap"><table class="users-table"><thead><tr><th>Email</th><th>Role</th><th>Change role</th><th>Remove</th></tr></thead><tbody><tr><td colspan="4">Loading…</td></tr></tbody></table></div></main>');
+  shell('<main class="card container"><div class="page-title"><div><h1>Manage user accounts</h1><p>Create accounts and manage roles for CertPortal users.</p></div><button class="primary" type="button" data-open-create-user>＋ Create New Account</button></div>'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+'<h2>Accounts</h2><div class="table-wrap"><table class="users-table"><thead><tr><th>Email</th><th>Role</th><th>Change role</th><th>Remove</th></tr></thead><tbody><tr><td colspan="4">Loading…</td></tr></tbody></table></div></main>');
   notice='';
-  const form=document.getElementById('create-user'),errorNode=document.getElementById('admin-error'),tb=document.querySelector('.users-table tbody');
-  form.onsubmit=async event=>{
-    event.preventDefault();
-    const email=form.elements.email.value.trim().toLowerCase(),role=form.elements.role.value,password=form.elements.password.value,confirmPassword=form.elements.confirmPassword.value,button=form.querySelector('button[type="submit"]');
-    if(password!==confirmPassword){errorNode.innerHTML=errBox('The passwords do not match.');return;}
-    button.disabled=true;button.textContent='Creating account…';errorNode.innerHTML='';
-    try{await adminCall({action:'create',email,role,password});appDataCache=null;notice='Account created. No email was sent; share the login details directly.';await adminPage();}
-    catch(error){errorNode.innerHTML=errBox(error.message||'Could not create the account.');button.disabled=false;button.textContent='Create account';}
+  const tb=document.querySelector('.users-table tbody');
+  root.querySelector('[data-open-create-user]').onclick=()=>{
+    const modal=document.createElement('div');
+    modal.className='site-modal-backdrop';
+    modal.innerHTML='<section class="site-modal admin-user-modal" role="dialog" aria-modal="true" aria-labelledby="create-user-title"><button class="site-modal-close" type="button" aria-label="Close">×</button><h2 id="create-user-title">Add a person</h2><p>You set their password. No email will be sent; share the login details with them yourself.</p><form id="create-user" class="admin-user-form"><label>Email address<input type="email" name="email" autocomplete="off" required></label><label>Role<select name="role"><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="admin">Admin</option></select></label><label>Password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label><label>Confirm password<input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required></label><div id="admin-error"></div><div class="admin-user-form-actions"><button class="primary" type="submit">Create account</button><button class="secondary" type="button" data-cancel-create-user>Cancel</button></div></form></section>';
+    document.body.appendChild(modal);
+    const form=modal.querySelector('#create-user'),errorNode=modal.querySelector('#admin-error'),submitButton=form.querySelector('button[type="submit"]');
+    let saving=false;
+    const close=()=>{if(saving)return;document.removeEventListener('keydown',onKeydown);modal.remove();};
+    const onKeydown=event=>{if(event.key==='Escape'){event.preventDefault();close();}};
+    modal.querySelector('.site-modal-close').onclick=close;
+    modal.querySelector('[data-cancel-create-user]').onclick=close;
+    modal.addEventListener('click',event=>{if(event.target===modal)close();});
+    document.addEventListener('keydown',onKeydown);
+    form.elements.email.focus();
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      const email=form.elements.email.value.trim().toLowerCase(),role=form.elements.role.value,password=form.elements.password.value,confirmPassword=form.elements.confirmPassword.value;
+      if(password!==confirmPassword){errorNode.innerHTML=errBox('The passwords do not match.');return;}
+      saving=true;submitButton.disabled=true;submitButton.textContent='Creating account…';errorNode.innerHTML='';
+      try{await adminCall({action:'create',email,role,password});document.removeEventListener('keydown',onKeydown);modal.remove();appDataCache=null;notice='Account created. No email was sent; share the login details directly.';await adminPage();}
+      catch(error){errorNode.innerHTML=errBox(error.message||'Could not create the account.');saving=false;submitButton.disabled=false;submitButton.textContent='Create account';}
+    };
   };
   const warmed=await ensureOptionalAppData();
   if(warmed.adminError){tb.innerHTML='<tr><td colspan="4">'+esc(warmed.adminError.message||'Could not load accounts.')+'</td></tr>';return;}
@@ -260,8 +275,7 @@ async function adminPage(){
     try{await adminCall({action:'remove',userId:button.dataset.remove});appDataCache=null;notice='Account removed.';await adminPage();}
     catch(error){alert(error.message);}
   });
-}
-const GA2_COMPONENTS=[
+}const GA2_COMPONENTS=[
   ['rated_capacity','Rated capacity indicator / limiter'],['wire_rope','Wire rope and chain systems'],
   ['limit_switches','Limit switches (e.g. hoist, derrick limit)'],['ropes_sheaves','Ropes positioned on their sheaves'],
   ['structure','Structure (major damage)'],['hooks_attachments','Hooks & other load lifting attachments'],
