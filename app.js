@@ -364,36 +364,57 @@ async function renderGa2PdfEditor(container,seed,signatureData){
     if(a.fieldName===GA2_PDF_FIELDS.date1||a.fieldName===GA2_PDF_FIELDS.date2){control.readOnly=true;control.tabIndex=-1;}overlay.appendChild(control);
   });
   const signatureFields=[GA2_PDF_FIELDS.inspector1,GA2_PDF_FIELDS.inspector2],sourceSignatures=typeof signatureData==='string'?{[GA2_PDF_FIELDS.inspector1]:signatureData}:{...(signatureData||{})},signatureStates=new Map();
-  let activeSignature=GA2_PDF_FIELDS.inspector1;
+  const useSignatureModal=window.matchMedia('(max-width:1024px)').matches&&((navigator.maxTouchPoints||0)>0||window.matchMedia('(pointer:coarse)').matches);
+  let activeSignature=null;
   const controls={undo:document.getElementById('ga2-undo-name'),redo:document.getElementById('ga2-redo-name')};
   const refreshButtons=()=>{const state=signatureStates.get(activeSignature);if(controls.undo)controls.undo.disabled=!state||state.undo.length<2;if(controls.redo)controls.redo.disabled=!state||!state.redo.length;};
   const activateSignature=field=>{activeSignature=field;signatureStates.forEach((state,key)=>state.pad.classList.toggle('is-active',key===field));refreshButtons();};
+  const openSignatureModal=state=>{
+    if(!useSignatureModal)return;
+    activateSignature(state.field);
+    const backdrop=document.createElement('div');backdrop.className='ga2-signature-modal-backdrop';backdrop.innerHTML='<section class="ga2-signature-modal" role="dialog" aria-modal="true" aria-labelledby="ga2-signature-modal-title"><header><div><h3 id="ga2-signature-modal-title">Draw your name</h3><p>Use BLOCK CAPITALS</p></div><button type="button" class="ga2-signature-modal-close" aria-label="Cancel signature">×</button></header><canvas class="ga2-signature-modal-canvas" aria-label="Draw your name"></canvas><footer><button type="button" class="secondary ga2-signature-modal-clear">Clear</button><button type="button" class="ga2-signature-modal-save">Save signature</button></footer></section>';
+    document.body.appendChild(backdrop);
+    const modalCanvas=backdrop.querySelector('canvas'),modalCtx=modalCanvas.getContext('2d'),dpr=window.devicePixelRatio||1,box=modalCanvas.getBoundingClientRect(),width=box.width,height=box.height,oldOverflow=document.body.style.overflow;
+    modalCanvas.width=Math.max(1,Math.round(width*dpr));modalCanvas.height=Math.max(1,Math.round(height*dpr));modalCtx.scale(dpr,dpr);modalCtx.strokeStyle='#111';modalCtx.lineWidth=Math.max(3,Math.min(5,width/90));modalCtx.lineCap='round';modalCtx.lineJoin='round';modalCanvas.tabIndex=0;
+    let drawing=false,hasContent=state.hasContent;
+    if(state.hasContent)modalCtx.drawImage(state.pad,0,0,width,height);
+    const close=()=>{backdrop.remove();document.body.style.overflow=oldOverflow;};
+    document.body.style.overflow='hidden';
+    backdrop.querySelector('.ga2-signature-modal-close').addEventListener('click',close);
+    backdrop.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}});
+    const point=event=>{const rect=modalCanvas.getBoundingClientRect();return{x:event.clientX-rect.left,y:event.clientY-rect.top};};
+    modalCanvas.addEventListener('pointerdown',event=>{drawing=true;hasContent=true;modalCanvas.setPointerCapture(event.pointerId);const p=point(event);modalCtx.beginPath();modalCtx.moveTo(p.x,p.y);modalCtx.lineTo(p.x+.01,p.y+.01);modalCtx.stroke();event.preventDefault();});
+    modalCanvas.addEventListener('pointermove',event=>{if(!drawing)return;const p=point(event);modalCtx.lineTo(p.x,p.y);modalCtx.stroke();event.preventDefault();});
+    const endDrawing=()=>{drawing=false;};modalCanvas.addEventListener('pointerup',endDrawing);modalCanvas.addEventListener('pointercancel',endDrawing);
+    backdrop.querySelector('.ga2-signature-modal-clear').addEventListener('click',()=>{modalCtx.save();modalCtx.setTransform(1,0,0,1,0,0);modalCtx.clearRect(0,0,modalCanvas.width,modalCanvas.height);modalCtx.restore();hasContent=false;});
+    backdrop.querySelector('.ga2-signature-modal-save').addEventListener('click',()=>{state.clear();state.hasContent=hasContent;if(hasContent)state.ctx.drawImage(modalCanvas,0,0,state.pad.clientWidth,state.pad.clientHeight);state.remember();close();});
+    modalCanvas.focus({preventScroll:true});
+  };
   for(const field of signatureFields){
     const annotation=annotations.find(a=>a.fieldName===field);if(!annotation)continue;
     const rect=viewport.convertToViewportRectangle(annotation.rect),left=Math.min(rect[0],rect[2]),top=Math.min(rect[1],rect[3]),width=Math.abs(rect[2]-rect[0]),height=Math.abs(rect[3]-rect[1]),inset=Math.max(2,Math.min(5,width*.015)),dpr=window.devicePixelRatio||1,pad=document.createElement('canvas');
-    pad.className='ga2-pdf-signature-pad';pad.width=Math.max(1,Math.round((width-inset*2)*dpr));pad.height=Math.max(1,Math.round((height-inset*2)*dpr));pad.style.left=(left+inset)+'px';pad.style.top=(top+inset)+'px';pad.style.width=(width-inset*2)+'px';pad.style.height=(height-inset*2)+'px';pad.setAttribute('aria-label','Draw the inspector name in block capitals');overlay.appendChild(pad);
+    pad.className='ga2-pdf-signature-pad';pad.width=Math.max(1,Math.round((width-inset*2)*dpr));pad.height=Math.max(1,Math.round((height-inset*2)*dpr));pad.style.left=(left+inset)+'px';pad.style.top=(top+inset)+'px';pad.style.width=(width-inset*2)+'px';pad.style.height=(height-inset*2)+'px';pad.setAttribute('aria-label','Signature field. Select to draw your name in block capitals');pad.tabIndex=0;overlay.appendChild(pad);
     const ctx=pad.getContext('2d');ctx.scale(dpr,dpr);ctx.strokeStyle='#111';ctx.lineWidth=Math.max(2.2,Math.min(4,width/110));ctx.lineCap='round';ctx.lineJoin='round';
-    const hint=document.createElement('span');hint.className='ga2-pdf-signature-hint';hint.textContent='Draw name in BLOCK CAPITALS';hint.style.left=left+'px';hint.style.top=top+'px';hint.style.width=width+'px';hint.style.height=height+'px';overlay.appendChild(hint);
-    const state={field,pad,ctx,hint,dpr,ready:false,drawing:false,hasContent:false,undo:[],redo:[]};signatureStates.set(field,state);
+    const state={field,pad,ctx,dpr,ready:false,drawing:false,hasContent:false,undo:[],redo:[]};signatureStates.set(field,state);
     const clearPixels=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,pad.width,pad.height);ctx.restore();};
     const snapshot=()=>({data:pad.toDataURL('image/png'),hasContent:state.hasContent});
     const remember=()=>{state.undo.push(snapshot());if(state.undo.length>60)state.undo.shift();state.redo=[];refreshButtons();};
     const restore=entry=>{clearPixels();state.hasContent=entry.hasContent;if(entry.hasContent){const image=new Image();image.onload=()=>ctx.drawImage(image,0,0,pad.clientWidth,pad.clientHeight);image.src=entry.data;}refreshButtons();};
     state.clear=clearPixels;state.remember=remember;state.restore=restore;
     const saved=sourceSignatures[field]||'';
-    if(saved){state.ready=false;pad.style.pointerEvents='none';const image=new Image();image.onload=()=>{clearPixels();ctx.drawImage(image,0,0,pad.clientWidth,pad.clientHeight);state.hasContent=true;state.ready=true;state.undo=[snapshot()];pad.style.pointerEvents='auto';hint.remove();refreshButtons();};image.onerror=()=>{state.ready=true;state.undo=[snapshot()];pad.style.pointerEvents='auto';refreshButtons();};image.src=saved;}
+    if(saved){state.ready=false;pad.style.pointerEvents='none';const image=new Image();image.onload=()=>{clearPixels();ctx.drawImage(image,0,0,pad.clientWidth,pad.clientHeight);state.hasContent=true;state.ready=true;state.undo=[snapshot()];pad.style.pointerEvents='auto';refreshButtons();};image.onerror=()=>{state.ready=true;state.undo=[snapshot()];pad.style.pointerEvents='auto';refreshButtons();};image.src=saved;}
     else{state.ready=true;state.undo=[snapshot()];pad.style.pointerEvents='auto';}
     const point=event=>{const box=pad.getBoundingClientRect();return{x:event.clientX-box.left,y:event.clientY-box.top};};
-    pad.addEventListener('pointerdown',event=>{if(!state.ready)return;activateSignature(field);state.drawing=true;pad.setPointerCapture(event.pointerId);hint.remove();const p=point(event);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.01,p.y+.01);ctx.stroke();state.hasContent=true;event.preventDefault();});
+    pad.addEventListener('pointerdown',event=>{if(!state.ready)return;activateSignature(field);if(useSignatureModal){event.preventDefault();openSignatureModal(state);return;}state.drawing=true;pad.setPointerCapture(event.pointerId);const p=point(event);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.01,p.y+.01);ctx.stroke();state.hasContent=true;event.preventDefault();});
     pad.addEventListener('pointermove',event=>{if(!state.drawing)return;const p=point(event);ctx.lineTo(p.x,p.y);ctx.stroke();event.preventDefault();});
     const endStroke=()=>{if(!state.drawing)return;state.drawing=false;state.remember();};pad.addEventListener('pointerup',endStroke);pad.addEventListener('pointercancel',endStroke);
-    pad.addEventListener('focus',()=>activateSignature(field));pad.addEventListener('pointerenter',()=>activateSignature(field));
+    pad.addEventListener('click',()=>activateSignature(field));pad.addEventListener('focus',()=>activateSignature(field));pad.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activateSignature(field);if(useSignatureModal)openSignatureModal(state);}});
   }
-  const erase=()=>{const state=signatureStates.get(activeSignature);if(!state||!state.ready)return;state.clear();state.hasContent=false;state.redo=[];state.remember();if(!state.hint.isConnected)overlay.appendChild(state.hint);};
+  const erase=()=>{const state=signatureStates.get(activeSignature);if(!state||!state.ready)return;state.clear();state.hasContent=false;state.redo=[];state.remember();};
   const undo=()=>{const state=signatureStates.get(activeSignature);if(!state||state.undo.length<2)return;state.redo.push(state.undo.pop());state.restore(state.undo[state.undo.length-1]);};
   const redo=()=>{const state=signatureStates.get(activeSignature);if(!state||!state.redo.length)return;const entry=state.redo.pop();state.undo.push(entry);state.restore(entry);};
   document.getElementById('ga2-erase-name')?.addEventListener('click',erase);controls.undo?.addEventListener('click',undo);controls.redo?.addEventListener('click',redo);
-  activateSignature(signatureStates.has(GA2_PDF_FIELDS.inspector1)?GA2_PDF_FIELDS.inspector1:GA2_PDF_FIELDS.inspector2);
+  refreshButtons();
   return{values:()=>{const values={};overlay.querySelectorAll('[data-pdf-field]').forEach(control=>{values[control.dataset.pdfField]=control.value;});const choices={};overlay.querySelectorAll('[data-pdf-radio]:checked').forEach(input=>{choices[input.dataset.pdfRadio]=input.value;});const signatures={};signatureStates.forEach((state,field)=>{signatures[field]=state.ready&&state.hasContent?state.pad.toDataURL('image/png'):'';});return{values,choices,signatures};}};
 }async function saveGa2SetupPdf(machine,values,choices,signatures){
   const response=await fetch('./ga_2_form.pdf');if(!response.ok)throw Error('Could not load the supplied GA2 PDF template.');
