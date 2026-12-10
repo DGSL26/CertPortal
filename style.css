@@ -419,3 +419,19 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   .site-summary-table .site-open-button{width:100%;justify-content:center}
   .site-summary-table .row-actions{align-items:flex-end}
 }
+
+/* Match the app's simple icon navigation and keep phone taps immediate. */
+.account-menu>a.account-details+a.account-details{margin-top:5px}
+.account-menu>a.account-manage-users.active{background:#e5efdf}
+.view-menu-trigger{width:44px;min-width:44px;height:44px;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:var(--green-900)!important}
+.view-menu-trigger:hover,.view-menu-trigger[aria-expanded=true]{background:#edf5e9!important;color:var(--green-900)!important}
+.view-menu-trigger:focus-visible{outline:2px solid #78b72d;outline-offset:2px}
+.view-menu-heading{padding:9px 11px 6px;color:var(--muted);font-size:12px;font-weight:700}
+.certificate-pdf-link{display:inline-flex;align-items:center;gap:6px;color:var(--green-800);font-weight:600;white-space:nowrap}
+.certificate-pdf-link svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){
+  .mobile-bottom-nav>a{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:none!important}
+  .mobile-bottom-nav>a.active{background:transparent!important;color:#174a2d}
+  .mobile-bottom-nav>a:active{background:#e5f1e2!important;color:#174a2d!important}
+  .view-menu-trigger{width:44px;min-width:44px;height:44px}
+}
