@@ -444,3 +444,13 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 /* GA1 table columns: PDF stays under GA1; Edit/Move/Delete stay under Actions. */
 @media(min-width:701px){#machines{table-layout:fixed!important}#machines th:nth-child(7),#machines td.ga1-certificate-cell{width:170px;text-align:left!important}#machines th:nth-child(8),#machines td.row-actions{width:132px;text-align:center!important}#machines td.row-actions .mobile-certificate-cell{display:none!important}#machines td.row-actions .icon-actions{display:inline-flex!important;justify-content:center!important;align-items:center!important;width:100%!important}}
 @media(max-width:700px){#machines tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#machines tbody td:nth-child(4),#machines tbody td:nth-child(5){align-items:flex-start!important;text-align:left!important}#machines .mobile-expiry-status{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important}#machines .mobile-expiry-status>div{min-width:0;align-items:flex-start!important;text-align:left!important}#machines .mobile-status-pill{margin:0!important}}
+
+/* GA2 radio controls and per-row signature drawing */
+.ga2-pdf-radio-mark{display:flex!important;box-sizing:border-box;align-items:center;justify-content:center;border:1px solid #222;border-radius:50%;background:#fff}
+.ga2-pdf-radio input:checked+.ga2-pdf-radio-mark::after{content:"";width:48%;height:48%;border-radius:50%;background:#111}
+.ga2-pdf-signature-pad.is-active{outline:2px solid #257044;outline-offset:1px}
+@media(max-width:700px){
+  .ga2-pdf-scroll{max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;overscroll-behavior:auto!important;-webkit-overflow-scrolling:auto!important;touch-action:pan-y}
+  .ga2-pdf-page{max-width:100%;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.12)}
+  .ga2-pdf-text{font-size:16px!important}
+}
