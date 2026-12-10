@@ -56,9 +56,8 @@ async function loadCertificateLinks(rows,tbody){
     else pending.push({machine,cells});
   }
   await Promise.all(pending.map(async item=>{
-    const result=await boundedRequest(db.storage.from(bucket).createSignedUrl(item.machine.certificate_path,600),'Loading GA1 PDF');
-    const signed=result.data;
-    if(result.error||signed.error||!signed.data?.signedUrl){item.cells.forEach(cell=>{cell.innerHTML='<button class="certificate-link-retry" type="button">Retry PDF link</button>';cell.querySelector('button').addEventListener('click',()=>loadCertificateLinks([item.machine],tbody));});return;}
+    const signed=await boundedRequest(db.storage.from(bucket).createSignedUrl(item.machine.certificate_path,600),'Loading GA1 PDF');
+    if(signed.error||!signed.data?.signedUrl){item.cells.forEach(cell=>{cell.innerHTML='<button class="certificate-link-retry" type="button">Retry PDF link</button>';cell.querySelector('button').addEventListener('click',()=>loadCertificateLinks([item.machine],tbody));});return;}
     const url=signed.data.signedUrl;certificateUrlCache.set(item.machine.certificate_path,{url,expiresAt:Date.now()+540000});
     item.cells.forEach(cell=>cell.innerHTML=certificateLink(url));
   }));

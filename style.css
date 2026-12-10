@@ -440,3 +440,18 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 .certificate-link-retry{padding:5px 8px!important;background:transparent!important;color:var(--green-800)!important;border:0!important;text-decoration:underline;font-size:12px}
 
 @media(min-width:701px){#machines th:nth-child(7),#machines td:nth-child(7){text-align:left}#machines th:nth-child(8),#machines td:nth-child(8){text-align:center}#machines td.row-actions{vertical-align:middle}#machines td.row-actions>.icon-actions{display:inline-flex;justify-content:center;align-items:center;width:auto}}
+
+/* Keep GA1 card status and footer/action cells in their own grid rows. */
+@media(max-width:700px){
+  #machines tbody tr{grid-template-areas:"plant plant" "serial serial" "site operator" "expiry expiry" "footer footer"}
+  .certificates-table-wrap #machines tbody tr>td:nth-of-type(7){display:none!important}
+  .certificates-table-wrap #machines tbody tr>td.row-actions:nth-of-type(8){grid-area:footer!important;grid-column:1/-1!important;display:flex!important;visibility:visible!important;opacity:1!important;justify-content:space-between!important}
+  .certificates-table-wrap #machines tbody tr>td.row-actions:nth-of-type(8) .mobile-certificate-cell{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+  .certificates-table-wrap #machines tbody tr>td.row-actions:nth-of-type(8) .icon-actions,.certificates-table-wrap #machines tbody tr>td.row-actions:nth-of-type(8) .icon-action{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+  .certificates-table-wrap #machines tbody tr>td:nth-of-type(6) .mobile-expiry-status{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .certificates-table-wrap #machines tbody tr>td:nth-of-type(6) .mobile-status-pill{display:inline-flex!important}
+}
+@media(min-width:701px){
+  #machines th:nth-child(8),#machines tbody tr>td:nth-of-type(8){text-align:center!important}
+  #machines tbody tr>td.row-actions:nth-of-type(8) .icon-actions{display:inline-flex!important;justify-content:center!important;align-items:center!important}
+}
