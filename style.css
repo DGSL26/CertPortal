@@ -14,3 +14,7 @@
 .ga2-signature-modal footer button{min-height:44px}
 @media(max-width:700px){.ga2-signature-modal-backdrop{padding:12px}.ga2-signature-modal{width:100%;padding:14px;border-radius:12px}.ga2-signature-modal-canvas{height:200px}.ga2-signature-modal footer{display:grid;grid-template-columns:1fr 1fr}.ga2-signature-modal footer button{width:100%}}
 @media(min-width:701px) and (max-width:1024px){.ga2-signature-modal{width:min(700px,100%);padding:22px}.ga2-signature-modal-canvas{height:280px}}
+/* GA2 individual-form versus site-list setup controls. */
+#ga2-site-list-panel{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:9px;background:#f8faf8}
+#ga2-site-list-panel .version{margin:10px 0 0}
+#ga2-individual-panel>p{margin:14px 0;color:var(--muted)}
