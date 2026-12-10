@@ -441,15 +441,7 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 
 @media(min-width:701px){#machines th:nth-child(7),#machines td:nth-child(7){text-align:left}#machines th:nth-child(8),#machines td:nth-child(8){text-align:center}#machines td.row-actions{vertical-align:middle}#machines td.row-actions>.icon-actions{display:inline-flex;justify-content:center;align-items:center;width:auto}}
 
-/* GA1 desktop Actions column and phone card footer placement. */
-#machines th:nth-child(8),#machines tbody tr>td.row-actions:nth-child(8){width:132px;text-align:center;vertical-align:middle}
-#machines tbody tr>td:nth-child(7){text-align:left}
-#machines tbody tr>td.row-actions:nth-child(8)>.icon-actions{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px}
-@media(max-width:700px){
-  #machines tbody tr>td:nth-child(7){display:none!important}
-  #machines tbody tr>td.row-actions:nth-child(8){grid-area:footer!important;grid-column:1/-1!important;display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:space-between!important;gap:10px;min-height:52px;padding:4px 10px;border-top:1px solid #edf0ed}
-  #machines tbody tr>td.row-actions:nth-child(8)>.mobile-certificate-cell{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;min-width:0}
-  #machines tbody tr>td.row-actions:nth-child(8)>.icon-actions{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:flex-end!important;margin-left:auto}
-  #machines tbody tr>td:nth-child(6)>.mobile-expiry-status{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px}
-  #machines tbody tr>td:nth-child(6)>.mobile-expiry-status .mobile-status-pill{display:inline-flex!important}
-}
+/* Keep the GA1 PDF and row controls in their own desktop table columns. */
+@media(min-width:701px){#machines th:nth-child(7),#machines td.ga1-certificate-cell{width:170px;text-align:left!important}#machines th:nth-child(8),#machines td.row-actions{width:132px;text-align:center!important}#machines td.row-actions .mobile-certificate-cell{display:none!important}#machines td.row-actions .icon-actions{display:inline-flex!important;visibility:visible!important;opacity:1!important;justify-content:center!important;align-items:center!important;width:100%!important}}
+
+@media(max-width:700px){#machines tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#machines tbody td:nth-child(4),#machines tbody td:nth-child(5){align-items:flex-start!important;text-align:left!important}#machines .mobile-expiry-status{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important}#machines .mobile-expiry-status>div{min-width:0;align-items:flex-start!important;text-align:left!important}#machines .mobile-status-pill{margin:0!important}}
