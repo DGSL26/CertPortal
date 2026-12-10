@@ -44,21 +44,23 @@ async function loadOptionalAppData(userId){
 }
 async function ensureOptionalAppData(){await warmAppData();if(optionalDataPromise)await optionalDataPromise;return appDataCache;}
 async function loadCertificateLinks(rows,tbody){
-  const cells=new Map(Array.from(tbody.querySelectorAll('[data-certificate-for]')).map(cell=>[String(cell.dataset.certificateFor),cell]));
+  const cellsByMachine=new Map();
+  tbody.querySelectorAll('[data-certificate-for],[data-certificate-mobile-for]').forEach(cell=>{const id=String(cell.dataset.certificateFor||cell.dataset.certificateMobileFor);if(!cellsByMachine.has(id))cellsByMachine.set(id,[]);cellsByMachine.get(id).push(cell);});
   const certificateLink=url=>'<a class="certificate-pdf-link" href="'+esc(url)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>View GA1 PDF</span></a>';
   const pending=[];
   for(const machine of rows){
     if(!machine.certificate_path)continue;
-    const cell=cells.get(String(machine.id));if(!cell)continue;
+    const cells=cellsByMachine.get(String(machine.id));if(!cells?.length)continue;
     const cached=certificateUrlCache.get(machine.certificate_path);
-    if(cached&&cached.expiresAt>Date.now()){cell.innerHTML=certificateLink(cached.url);}
-    else pending.push({machine,cell});
+    if(cached&&cached.expiresAt>Date.now()){cells.forEach(cell=>cell.innerHTML=certificateLink(cached.url));}
+    else pending.push({machine,cells});
   }
   await Promise.all(pending.map(async item=>{
-    const signed=await db.storage.from(bucket).createSignedUrl(item.machine.certificate_path,600);
-    if(signed.error||!signed.data?.signedUrl){item.cell.textContent='Unavailable';return;}
+    const result=await boundedRequest(db.storage.from(bucket).createSignedUrl(item.machine.certificate_path,600),'Loading GA1 PDF');
+    const signed=result.data;
+    if(result.error||signed.error||!signed.data?.signedUrl){item.cells.forEach(cell=>{cell.innerHTML='<button class="certificate-link-retry" type="button">Retry PDF link</button>';cell.querySelector('button').addEventListener('click',()=>loadCertificateLinks([item.machine],tbody));});return;}
     const url=signed.data.signedUrl;certificateUrlCache.set(item.machine.certificate_path,{url,expiresAt:Date.now()+540000});
-    item.cell.innerHTML=certificateLink(url);
+    item.cells.forEach(cell=>cell.innerHTML=certificateLink(url));
   }));
 }
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -111,7 +113,7 @@ async function dashboard(page){
     const tr=document.createElement('tr');tr.dataset.id=machine.id;tr.dataset.item=machine.order_index||i+1;tr.dataset.expiry=di.display;tr.dataset.status=di.alert==='red'?'expired':di.alert==='orange'?'due':'current';
     const drag=editor()&&currentSiteFilter==='all'?'<span class="drag-handle">☰</span>':'';
     const actions=editor()?'<div class="icon-actions"><a class="icon-action" href="#/edit/'+encodeURIComponent(machine.id)+'" aria-label="Edit GA1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span class="action-tooltip" role="tooltip">Edit</span></a><button class="icon-action" type="button" data-move="'+esc(machine.id)+'" aria-label="Move equipment to another site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3-3"/><path d="m19 8-3 3"/><path d="M20 16H5l3 3"/><path d="m5 16 3-3"/></svg><span class="action-tooltip" role="tooltip">Move</span></button><button class="icon-action delete" type="button" data-delete="'+esc(machine.id)+'" aria-label="Delete GA1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="m5 7 1 14h12l1-14"/><path d="M9 7V4h6v3"/></svg><span class="action-tooltip" role="tooltip">Delete</span></button></div>':'';
-    tr.innerHTML='<td>'+drag+esc(machine.order_index||i+1)+'</td><td><span class="mobile-serial-prefix">S/N</span>'+esc(machine.machine_id)+'</td><td><span class="mobile-plant-name">'+esc(machine.type)+'</span></td><td>'+esc(machine.location)+'</td><td>'+esc(machine.operator)+'</td><td><span class="expiry desktop-expiry '+(di.alert?' '+di.alert:'')+'">'+esc(di.display)+'</span><div class="mobile-expiry-status"><div><span class="mobile-detail-label">Expiry date</span><span>'+esc(di.display)+'</span></div><div><span class="mobile-detail-label">Status</span><span class="mobile-status-pill '+(di.alert==='red'?'expired':di.alert==='orange'?'due':'current')+'>'+esc(statusLong)+'</span></div></div></td><td data-certificate-for="'+esc(machine.id)+'">'+file+'</td><td class="row-actions">'+actions+'</td>';tb.appendChild(tr);
+    tr.innerHTML='<td>'+drag+esc(machine.order_index||i+1)+'</td><td><span class="mobile-serial-prefix">S/N</span>'+esc(machine.machine_id)+'</td><td><span class="mobile-plant-name">'+esc(machine.type)+'</span></td><td>'+esc(machine.location)+'</td><td>'+esc(machine.operator)+'</td><td><span class="expiry desktop-expiry '+(di.alert?' '+di.alert:'')+'">'+esc(di.display)+'</span><div class="mobile-expiry-status"><div><span class="mobile-detail-label">Expiry date</span><span>'+esc(di.display)+'</span></div><div><span class="mobile-detail-label">Status</span><span class="mobile-status-pill '+(di.alert==='red'?'expired':di.alert==='orange'?'due':'current')+'>'+esc(statusLong)+'</span></div></div></td><td data-certificate-for="'+esc(machine.id)+'">'+file+'</td><td class="row-actions"><span class="mobile-certificate-cell" data-certificate-mobile-for="'+esc(machine.id)+'">'+file+'</span>'+actions+'</td>';tb.appendChild(tr);
   }
   loadCertificateLinks(rows,tb).catch(error=>console.warn('Could not prepare certificate links:',error));
   const applyCertificateFilters=()=>{currentCertificateSearch=searchInput.value;clearSearch.hidden=!currentCertificateSearch;const query=currentCertificateSearch.trim().toLowerCase();let visible=0;tb.querySelectorAll('tr[data-status]').forEach(row=>{const statusMatches=currentCertificateStatus==='all'||row.dataset.status===currentCertificateStatus,searchMatches=!query||row.innerText.toLowerCase().includes(query),show=statusMatches&&searchMatches;row.style.display=show?'':'none';if(show)visible++;});let empty=tb.querySelector('[data-filter-empty]');if(rows.length&&visible===0){if(!empty){empty=document.createElement('tr');empty.dataset.filterEmpty='true';empty.innerHTML='<td colspan="8"><div class="empty-state">No GA1s match these filters.</div></td>';tb.appendChild(empty);}}else if(empty)empty.remove();};
