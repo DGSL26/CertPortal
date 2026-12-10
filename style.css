@@ -355,7 +355,7 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   #machines{width:100%;min-width:0!important;table-layout:auto;border-spacing:0}
   #machines thead,.ga2-table thead,.users-table thead,.site-summary-table thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   #machines tbody,.ga2-table tbody,.users-table tbody,.site-summary-table tbody{display:grid;grid-template-columns:1fr;gap:10px}
-  #machines tbody tr{display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"plant plant" "serial serial" "site operator" "expiry expiry" "certificate certificate";overflow:hidden;margin:0;border:1px solid #d6ded7;border-radius:10px;background:#fff;box-shadow:0 2px 6px #14281b0b}
+  #machines tbody tr{display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"plant plant" "serial serial" "site operator" "expiry expiry" "footer footer";overflow:hidden;margin:0;border:1px solid #d6ded7;border-radius:10px;background:#fff;box-shadow:0 2px 6px #14281b0b}
   #machines tbody tr:nth-child(even),#machines tbody tr:hover{background:#fff}
   #machines tbody tr[hidden]{display:none!important}
   #machines tbody td{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 10px;overflow:visible;border:0;white-space:normal;text-overflow:clip;font-size:13px}
@@ -366,7 +366,7 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   #machines tbody td:nth-child(5){grid-area:operator}
   #machines tbody td:nth-child(6){grid-area:expiry;display:block;padding:10px 10px 12px}
   #machines tbody td:nth-child(7){grid-area:certificate;flex-direction:row;align-items:center;justify-content:flex-start;min-height:48px;padding:4px 10px;border-top:1px solid #edf0ed}
-  #machines tbody td:nth-child(8){grid-area:certificate;grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:4px 10px;border-top:1px solid #edf0ed}
+  #machines tbody td:nth-child(8){grid-area:footer;grid-column:1/-1;display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:4px 10px;border-top:1px solid #edf0ed}
   #machines tbody td:nth-child(2)::before,#machines tbody td:nth-child(3)::before,#machines tbody td:nth-child(6)::before,#machines tbody td:nth-child(7)::before{content:none}
   #machines tbody td:nth-child(4)::before{content:"Site"}
   #machines tbody td:nth-child(5)::before{content:"Operator"}
@@ -388,7 +388,7 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   #machines .mobile-certificate-label svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   #machines tbody td:nth-child(7) a{text-decoration:none}
   #machines tbody td[colspan]{grid-column:1/-1;display:block;padding:14px}
-  #machines .icon-actions{gap:2px}
+  #machines .icon-actions{display:inline-flex!important;visibility:visible!important;opacity:1!important;gap:2px}#machines .icon-action{display:inline-flex!important;visibility:visible!important;opacity:1!important}
   #machines .icon-action{width:40px;height:40px}
   #machines .action-tooltip{display:none}
 
@@ -439,4 +439,4 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
 }
 .certificate-link-retry{padding:5px 8px!important;background:transparent!important;color:var(--green-800)!important;border:0!important;text-decoration:underline;font-size:12px}
 
-@media(min-width:701px){#machines td.row-actions{vertical-align:middle;text-align:center}#machines td.row-actions>.icon-actions{display:flex;justify-content:center;align-items:center;width:100%}}
+@media(min-width:701px){#machines th:nth-child(7),#machines td:nth-child(7){text-align:left}#machines th:nth-child(8),#machines td:nth-child(8){text-align:center}#machines td.row-actions{vertical-align:middle}#machines td.row-actions>.icon-actions{display:inline-flex;justify-content:center;align-items:center;width:auto}}
