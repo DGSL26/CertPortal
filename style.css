@@ -438,3 +438,5 @@ button,.button{border:0;border-radius:7px;background:var(--green-700);color:#fff
   .view-menu-trigger{width:44px;min-width:44px;height:44px}
 }
 .certificate-link-retry{padding:5px 8px!important;background:transparent!important;color:var(--green-800)!important;border:0!important;text-decoration:underline;font-size:12px}
+
+@media(min-width:701px){#machines td.row-actions{vertical-align:middle;text-align:center}#machines td.row-actions>.icon-actions{display:flex;justify-content:center;align-items:center;width:100%}}
