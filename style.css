@@ -193,3 +193,20 @@
  .topbar .account-trigger .avatar{width:34px;height:34px;flex-basis:34px;font-size:13px;}
  .topbar .account-chevron{width:11px;height:11px;flex-basis:11px;}
 }
+
+/* Give the phone header flexible logo sizing and breathing room at narrow widths. */
+@media(max-width:700px){
+ .topbar{grid-template-columns:minmax(0,1fr) max-content;column-gap:clamp(7px,2vw,10px);}
+ .topbar>.brand-block{grid-template-columns:minmax(0,min(32vw,128px)) 2px minmax(0,1fr);column-gap:clamp(8px,2.4vw,12px);}
+ .topbar .brand-logo-mobile{width:100%;max-width:100%;height:auto;object-fit:contain;}
+ .topbar .brand-divider{margin:0;}
+ .topbar .brand-titles{padding-left:0;}
+ .topbar .brand-titles strong{font-size:clamp(15px,4.2vw,18px);line-height:1.15;letter-spacing:0;}
+ .topbar .brand-titles small{font-size:clamp(10px,2.8vw,12px);line-height:1.25;margin-top:4px;}
+}
+@media(max-width:380px){
+ .topbar{column-gap:6px;}
+ .topbar>.brand-block{grid-template-columns:minmax(0,min(31vw,116px)) 2px minmax(0,1fr);column-gap:8px;}
+ .topbar .brand-titles strong{font-size:clamp(14px,4.2vw,16px);}
+ .topbar .brand-titles small{font-size:10px;}
+}
