@@ -23,3 +23,8 @@
 .ga2-signature-tools .ga2-history-button{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:40px;padding:0;font:28px/1 Arial,Helvetica,sans-serif}
 .ga2-signature-tools .ga2-history-button span{display:block;transform:translateY(-1px)}
 @media(max-width:700px){.ga2-signature-tools .ga2-history-button{flex:0 0 44px;width:44px;min-width:44px}}
+
+/* GA2 site-list setup requires a drawn inspector signature. */
+.ga2-list-signature-pad{display:block;width:min(100%,760px);height:145px;margin:6px 0 10px;border:1px solid #9aa79d;border-radius:4px;background:#fff;touch-action:none;cursor:crosshair}
+.ga2-list-signature-pad:focus-visible{outline:2px solid #257044;outline-offset:2px}
+.ga2-list-signature-clear{margin-bottom:16px}
