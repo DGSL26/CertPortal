@@ -1,24 +1,1328 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10351f">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./certportal-icon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./certportal-icon-180.png">
-  <title>CertPortal · Plant &amp; Equipment Certificates</title>
-  <link rel="stylesheet" href="./style.css?v=certportal-20261211-20">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
-  <script src="./config.js"></script>
-  <script src="./email-alerts.js"></script>
-  <script defer src="./app.js?v=certportal-20261211-26"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f4e78">
+<title>DGSL Site Register</title>
+<link rel="icon" type="image/png" sizes="192x192" href="dgsl-register-icon-full-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="dgsl-register-icon-full-180.png">
+<link rel="manifest" href="site-icon-full.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DGSL Register">
+<link rel="stylesheet" href="styles.css">
 </head>
-<body><main id="app"><section class="card"><h1>CertPortal</h1><p>Plant &amp; Equipment Certificates</p></section></main></body>
+
+<body>
+<header>
+
+  <div style="display:flex;align-items:center;gap:15px;min-width:0;">
+
+    <img
+      src="dgsl-logo.png"
+      alt="DGSL Logo"
+      style="display:block;width:220px;max-width:35vw;height:auto;object-fit:contain;"
+    >
+
+    <div>
+      <h1>Site Register</h1>
+    </div>
+
+  </div>
+
+  <div class="header-actions" id="headerActions">
+    <button id="newZone" class="primary">+ New handover</button>
+
+    <div class="header-icon-group">
+      <button id="notificationsButton" class="header-icon-button" type="button" aria-label="Notifications" title="Notifications" style="display:none;">
+        <span class="header-icon-wrap">
+          <svg class="header-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+            <path d="M10 21h4"></path>
+          </svg>
+          <span id="notificationBadge" class="notification-badge" hidden>0</span>
+        </span>
+      </button>
+      <button id="settingsButton" class="header-icon-button" type="button" aria-label="Settings" title="Settings" style="display:none;">
+        <svg class="header-svg-icon header-settings-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#111" stroke="none" d="M19.43 12.98c.04-.32.07-.65.07-.98s-.02-.66-.07-.98l2.11-1.65-2-3.46-2.49 1a7.8 7.8 0 0 0-1.69-.98L15 3h-4l-.38 2.93c-.6.25-1.17.58-1.69.98l-2.49-1-2 3.46 2.11 1.65c-.04.32-.08.65-.08.98s.03.66.08.98l-2.11 1.65 2 3.46 2.49-1c.52.4 1.09.73 1.69.98L11 21h4l.38-2.93c.6-.25 1.17-.58 1.69-.98l2.49 1 2-3.46-2.13-1.65Z"/>
+          <circle cx="13" cy="12" r="3.2" fill="#fff"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+</header>
+
+
+<main>
+
+<section class="cards" aria-label="Site summary">
+
+  <article class="blue summary-card-clickable" data-filter-card="All" tabindex="0" role="button" aria-label="Show all work permits">
+    <span class="summary-card-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 3.5h6v3H9z"></path><path d="M8.5 11h7M8.5 15h4"></path><path d="M17 15.5l1.4 1.4 2.6-3"></path></svg>
+    </span>
+    <span>Total Work Permits</span>
+    <strong id="total">0</strong>
+    <small id="totalWeek" class="week-change">No change</small>
+  </article>
+
+  <article class="amber summary-card-clickable" data-filter-card="Work Permit Open" tabindex="0" role="button" aria-label="Show open work permits">
+    <span class="summary-card-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3.5 2"></path></svg>
+    </span>
+    <span>Work Permits Open</span>
+    <strong id="progress">0</strong>
+    <small id="progressWeek" class="week-change">No change</small>
+  </article>
+
+  <article class="green summary-card-clickable" data-filter-card="Work Permit Closed" tabindex="0" role="button" aria-label="Show closed work permits">
+    <span class="summary-card-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="m8.5 12.2 2.2 2.2 4.8-5"></path></svg>
+    </span>
+    <span>Work Permits Closed</span>
+    <strong id="closed">0</strong>
+    <small id="closedWeek" class="week-change">No change</small>
+  </article>
+
+  <article class="red summary-card-clickable" data-filter-card="Work Permit on Hold" tabindex="0" role="button" aria-label="Show work permits on hold">
+    <span class="summary-card-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M9.5 9v6M14.5 9v6"></path></svg>
+    </span>
+    <span>Work Permits On hold</span>
+    <strong id="hold">0</strong>
+    <small id="holdWeek" class="week-change">No change</small>
+  </article>
+
+</section>
+
+
+<section class="panel">
+
+  <div class="toolbar">
+
+    <div>
+      <h2>Work Permits</h2>
+      <p id="activeFilterLabel" class="active-filter-label">Showing: All Work Permits</p>
+    </div>
+
+    <div class="actions">
+
+      <div class="search-filter-wrap">
+        <div class="search-clear-wrap">
+          <input id="search" type="search" placeholder="Search zones, contractor..." aria-label="Search register">
+          <button type="button" id="searchClear" class="search-clear-button" aria-label="Clear search" title="Clear search">×</button>
+        </div>
+        <div class="permit-filter-wrap">
+          <button type="button" id="permitFilterButton" class="permit-filter-button" aria-label="Filter work permits" aria-haspopup="true" aria-expanded="false" title="Filter work permits">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.5 8v5l-3 1v-6z"></path></svg>
+          </button>
+          <div id="permitFilterMenu" class="permit-filter-menu" hidden>
+            <div class="permit-filter-menu-title">Filter Work Permits</div>
+            <button type="button" class="permit-filter-option" data-permit-filter="Open/On Hold" role="menuitemcheckbox" aria-checked="false"><span class="permit-filter-check"></span><span><strong>Open/On Hold</strong><small>Show all open and on hold permits</small></span></button>
+            <button type="button" class="permit-filter-option" data-permit-filter="Open Longer Than 1 Week" role="menuitemcheckbox" aria-checked="false"><span class="permit-filter-check"></span><span><strong>Open Longer Than 1 Week</strong><small>Show open permits older than 7 days</small></span></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="table-wrap">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Zone / Area</th>
+          <th>Sub-Contractor</th>
+          <th>Work Description</th>
+          <th>Status</th>
+          <th>Handover Date</th>
+          <th>Take Back Date</th>
+          <th id="editHeader" style="display:none;">Edit</th>
+          <th>View</th>
+        </tr>
+      </thead>
+
+      <tbody id="rows"></tbody>
+
+    </table>
+
+  </div>
+
+
+  <p id="empty" class="empty">
+    No handovers yet. Add your first zone to start the register.
+  </p>
+
+</section>
+
+</main>
+
+
+<dialog id="changeLogDialog" aria-labelledby="changeLogTitle">
+  <div class="changelog-inner">
+    <button type="button" class="changelog-close" id="closeChangeLog" aria-label="Close change log">×</button>
+    <div class="changelog-header">
+      <div class="changelog-kicker">DGSL SITE REGISTER</div>
+      <h2 id="changeLogTitle">Change Log</h2>
+      <p>A simple overview of the main improvements made to the site register.</p>
+    </div>
+    <div class="changelog-list">
+      <section class="changelog-entry current">
+        <div class="changelog-version">1.3.6 <span class="changelog-current">Current</span></div>
+        <ul>
+          <li>Marked open work permits more than one week old in red in the register and Open Permit Summary PDFs. Closed and on-hold permits are not marked.</li>
+          <li>Added outstanding-items notes to overdue permit summaries, shown in a red callout beneath the matching permit row.</li>
+          <li>Changed the Open Permit Summary PDF to portrait and added a clear note explaining that red permits have been open for more than one week.</li>
+          <li>Moved and improved the handover outstanding-items field with a larger expanding text box, red title and border, and an Update handover button for saved handovers.</li>
+          <li>Improved the Save and Update handover button layout on phones and centered the Update handover button on laptops.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.3.5</div>
+        <ul>
+          <li>Added bulk email controls for open permit summaries, with selectable recipients and CC contacts. Each recipient receives the summary for their mapped sub-contractor.</li>
+          <li>Added a clear on-screen sent confirmation after Outlook accepts the emails, and prevented starting another send while one is already processing.</li>
+          <li>Added the DGSL logo and confidentiality and disclaimer text to the summary email footer.</li>
+          <li>Improved phone and tablet scrolling for the permit summary and recipient-management windows, keeping the page behind each window locked while it is open.</li>
+          <li>Adjusted the permit summary window to match the New Handover window size and renamed the dashboard recipient settings to “Manage Email Recipients”.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.3.4</div>
+        <ul>
+          <li>Added the Open Permit Summary system, allowing a sub-contractor to be selected and a summary of their open and on-hold work permits to be downloaded as PDF or Excel.</li>
+          <li>Added configurable First-Fix keywords, automatic keyword variants and the option to use a configured keyword in the First-Fix field titles.</li>
+          <li>Added site-specific password login with separate site sessions so registers remain independently logged in.</li>
+          <li>Refined the First-Fix records fields so the field boxes remain aligned on computer and tablet layouts when a keyword title wraps onto a second line, while keeping the phone layout stacked.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.3.3</div>
+        <ul>
+          <li>Updated the weekly Work Permit KPI calculations so Closed is based on Take Back Date, On Hold uses Take Back Date when available and otherwise Handover Date, while Open remains based on Handover Date.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.3.2</div>
+        <ul>
+          <li>Removed the Generate PDF button from the New Handover window. PDF generation remains available through the View PDF window's Download button.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.3.1</div>
+        <ul>
+          <li>Added the First-Fix completion records section to the Take Back area, shown only when the work description is recognised as First-Fix work.</li>
+          <li>Added a dedicated First-Fix records status with the options To be completed, Yes, No, Outstanding and Other.</li>
+          <li>Added a custom answer field for the First-Fix status when Other is selected, with the custom value saved and restored when a handover is edited.</li>
+          <li>Changed the First-Fix status handling so existing saved values are preserved, including older/custom values that do not match the standard status options.</li>
+          <li>Added an X control inside the Work Permit search field so the current search can be cleared quickly without manually deleting the text.</li>
+          <li>Added a Download icon to the View PDF window so the displayed PDF can be downloaded directly while the X control remains dedicated to closing the window.</li>
+          <li>Refined the LIVE website notification workflow so version changes are detected generally rather than being tied to a single release version.</li>
+          <li>Updated the LIVE notification workflow so a new website version replaces the previous LIVE website-update notification instead of leaving older notifications in place.</li>
+          <li>Improved the LIVE notification workflow with explicit secret validation, HTTP/1.1 handling and retry behaviour, and support for manual workflow runs using the current website version.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.3.0</div>
+        <ul>
+          <li>Added Settings &gt; Data Management as a dedicated management view containing Bug Reports, Export Data and Import Data.</li>
+          <li>Added unread Bug Report indicators to Data Management and refined the unread badge so it only appears when unread reports exist.</li>
+          <li>Added the Work Permit filter control with Open/On Hold, Open Longer Than 1 Week and Clear Filter options.</li>
+          <li>Made the Work Permit summary cards act as the status filters, with a clear selected state.</li>
+          <li>Added Delete to the handover row More actions while keeping the row interaction workflow intact.</li>
+          <li>Added Share and More actions to the logged-out handover view, including Download PDF and Share.</li>
+          <li>Added individual rounded status bands to every handover row, matching the KPI card band thickness and colours: amber for Open, green for Closed and red for On Hold.</li>
+          <li>Refined the phone header presentation so the logo and site title use the available space more effectively without changing the tablet or computer layout.</li>
+          <li>Improved realtime connection handling so the register can recover cleanly from reused desktop/browser realtime channels.</li>
+          <li>Finalised the LIVE website update notification flow for version 1.3.0.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.8</div>
+        <ul>
+          <li>Added live Supabase updates so saved handover changes appear across connected devices without a manual refresh.</li>
+          <li>Added live updates for Bug Reports and website notifications, plus a short fallback refresh while the site is open.</li>
+          <li>Improved Bug Reports with unread NEW labels, a live unread counter and read-on-open behaviour.</li>
+          <li>Added Bug Report deletion with confirmation and immediate list refresh.</li>
+          <li>Improved logged-out row actions with View PDF and More, including Download PDF and Share.</li>
+          <li>Improved logged-in row actions with Edit, View PDF, More, Copy and Share.</li>
+          <li>Improved photo zoom/panning, handover copying, status handling and responsive form behaviour.</li>
+          <li>Added dashboard summary icons and continued desktop, tablet and phone layout refinements.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.7</div>
+        <ul>
+          <li>Introduced the Bug Reports feature and Bug Reports list/detail views.</li>
+          <li>Added the Bug Report form with reporter name, task, report details, website version and page information.</li>
+          <li>Added unread tracking so new reports can be identified and opening a report marks it as read.</li>
+          <li>Added Bug Reports to Settings with an unread counter.</li>
+          <li>Added the Change Log presentation and current-version overview.</li>
+          <li>Continued improvements to handover rows, PDF viewing, copying, sharing and mobile/tablet usability.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.6</div>
+        <ul>
+          <li>Added the Settings and Notifications area to the signed-in site header.</li>
+          <li>Added site-update notifications and the notification badge behaviour.</li>
+          <li>Added the Change Log window and version bar.</li>
+          <li>Added and refined header icons and their responsive positioning.</li>
+          <li>Continued mobile and tablet layout refinements.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.5</div>
+        <ul>
+          <li>Refined the signed-in experience and editing controls for the site.</li>
+          <li>Improved login, logout and edit visibility behaviour across the register.</li>
+          <li>Continued improvements to the handover form and responsive layout.</li>
+          <li>Refined PDF generation and viewing, including records containing multiple photos.</li>
+          <li>Improved photo removal and saved-photo handling while editing.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.4</div>
+        <ul>
+          <li>Improved the in-page PDF viewer and View action for handovers.</li>
+          <li>Improved whole-row interaction and the row action popup.</li>
+          <li>Improved PDF layout and the handling of handover photos.</li>
+          <li>Improved multiple-photo support in generated PDFs.</li>
+          <li>Continued responsive improvements for phones, tablets and computers.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.3</div>
+        <ul>
+          <li>Added and refined the dedicated handover View/PDF experience.</li>
+          <li>Improved row clicking so a handover can be selected reliably on touch devices.</li>
+          <li>Improved photo viewing and the handover photo presentation.</li>
+          <li>Continued refinements to copying, sorting and the register actions.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.2</div>
+        <ul>
+          <li>Continued development of the shared Site Register and its Supabase-backed handover data.</li>
+          <li>Refined mobile layout and restored the intended register behaviour on smaller screens.</li>
+          <li>Improved handover photo viewing, sorting and copying workflows.</li>
+          <li>Continued improvements to signatures, PDFs and the Take Back information.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.1</div>
+        <ul>
+          <li>Refined the handover register following the 1.2.0 feature work.</li>
+          <li>Continued the improvements to handover copying and the red copied-handover indicator.</li>
+          <li>Continued newest-first Handover Date sorting.</li>
+          <li>Continued photo viewing, photo zoom, PDF, signatures and Take Back improvements.</li>
+          <li>Continued status colours, dashboard totals and weekly-change information.</li>
+          <li>Improved mobile and tablet usability, including signature pads and date fields.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">1.2.0</div>
+        <ul>
+          <li>Improved handover copying, including clear red marking for copied handovers until they are edited and saved.</li>
+          <li>Changed handover ordering to Handover Date, newest first.</li>
+          <li>Added photo viewing with an in-page viewer and photo zoom without opening a new tab.</li>
+          <li>Improved the PDF viewer, signatures, site photos and Take Back details.</li>
+          <li>Improved status handling with Open, Closed and On Hold colours.</li>
+          <li>Added dashboard totals and weekly changes.</li>
+          <li>Improved mobile and tablet usability, including safer signature pads and clearer date fields.</li>
+        </ul>
+      </section>
+
+      <section class="changelog-entry">
+        <div class="changelog-version">Earlier development</div>
+        <ul>
+          <li>Built the DGSL Site Register around Supabase for storing handovers and site photos.</li>
+          <li>Added secure login and restricted editing, creating and deleting to authorised users.</li>
+          <li>Added search, status filters, PDF generation, PDF download and data export/import.</li>
+          <li>Added Handover and Take Back information, housekeeping, notes and signatures.</li>
+          <li>Added site-photo upload, removal and PDF photo inclusion.</li>
+          <li>Added copy, edit and view actions for individual handovers.</li>
+          <li>Continued improving the layout and behaviour across computer, tablet and phone.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="changelog-footer">Version&nbsp;<span data-site-version></span></div>
+  </div>
+</dialog>
+
+<dialog id="pdfDialog">
+
+  <div style="height:92vh;display:flex;flex-direction:column;">
+
+    <div class="form-head" style="padding:20px 25px;flex:0 0 auto;">
+
+      <div>
+        <p class="eyebrow">DGSL HANDOVER PDF</p>
+        <h2>View PDF</h2>
+      </div>
+
+      <div class="pdf-header-actions">
+
+        <button
+          type="button"
+          id="downloadPdf"
+          class="pdf-download-button"
+          aria-label="Download PDF"
+          title="Download PDF"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 18v2h14v-2" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="closePdf"
+          class="icon"
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+      </div>
+
+    </div>
+
+    <div
+      id="pdfViewer"
+      style="flex:1 1 auto;min-height:0;overflow:auto;background:#eee;padding:12px;box-sizing:border-box;"
+    ></div>
+
+  </div>
+
+</dialog>
+
+
+<dialog id="formDialog">
+
+<form id="handoverForm" method="dialog">
+
+
+  <div class="form-head">
+
+    <div>
+
+      <p class="eyebrow">HANDOVER RECORD</p>
+
+      <h2 id="formTitle">
+        New handover
+      </h2>
+
+    </div>
+
+    <button
+      type="button"
+      id="cancel"
+      class="icon"
+      aria-label="Close"
+    >
+      ×
+    </button>
+
+  </div>
+
+
+  <div class="form-grid">
+
+
+    <!-- SUB-CONTRACTOR SECTION -->
+
+    <div class="wide">
+
+      <h3>Signatures</h3>
+
+      <p>
+        Sign below using your finger or mouse.
+      </p>
+
+    </div>
+
+
+    <label>
+
+      Sub Contractor Name
+
+      <input name="contractorSigner">
+
+    </label>
+
+
+    <div class="wide">
+
+      <p>
+        <strong>Sub Contractor Signature</strong>
+      </p>
+
+      <canvas
+        id="contractorSignature"
+        width="600"
+        height="180"
+        style="width:100%;max-width:600px;border:1px solid #ccc;border-radius:6px;touch-action:pan-y;background:#fff;"
+      ></canvas>
+
+      <button
+        type="button"
+        id="clearContractorSignature"
+      >
+        Clear signature
+      </button>
+
+    </div>
+
+
+    <!-- DGSL HANDOVER DETAILS -->
+
+    <div class="wide">
+
+      <h3>DGSL Handover Details</h3>
+
+    </div>
+
+
+    <label>
+
+      Sub Contractor / Company Name
+
+      <input name="contractor">
+
+    </label>
+<div id="conditionalFields-handover_after_contractor" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <label>
+
+      Drawing / reference
+
+      <input
+        name="drawing"
+        placeholder="e.g. Type G"
+      >
+
+    </label>
+<div id="conditionalFields-handover_after_drawing" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <label>
+
+      Zone / Area
+
+      <input
+        name="zone"
+        required
+        placeholder="e.g. Zone A"
+      >
+
+    </label>
+<div id="conditionalFields-handover_after_zone" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <label>
+
+  Safety Documents
+
+  <select
+    name="level"
+  >
+    <option value="Complete">Complete</option>
+    <option value="Outstanding">Outstanding</option>
+    <option value="N/A">N/A</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <input
+    type="text"
+    id="levelOther"
+    placeholder="Enter your own answer"
+    style="display:none;margin-top:6px;"
+  >
+
+</label>
+<div id="conditionalFields-handover_after_safety_documents" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <label>
+
+  Housekeeping at time of Handover
+
+  <select
+    name="trade"
+  >
+    <option value="Good">Good</option>
+    <option value="Bad">Bad</option>
+    <option value="N/A">N/A</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <input
+    type="text"
+    id="tradeOther"
+    placeholder="Enter your own answer"
+    style="display:none;margin-top:6px;"
+  >
+
+</label>
+<div id="conditionalFields-handover_after_housekeeping" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <label>
+
+  Materials Checks
+
+  <select
+    name="foreman"
+  >
+    <option value="OK">OK</option>
+    <option value="Bad">Bad</option>
+    <option value="N/A">N/A</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <input
+    type="text"
+    id="foremanOther"
+    placeholder="Enter your own answer"
+    style="display:none;margin-top:6px;"
+  >
+
+</label>
+<div id="conditionalFields-handover_after_materials" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <label>
+
+  Health & Safety - Scaffolding / Handrails
+
+  <select
+    name="healthSafetyScaffolding"
+  >
+    <option value="OK">OK</option>
+    <option value="Bad">Bad</option>
+    <option value="N/A">N/A</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <input
+    type="text"
+    id="healthSafetyScaffoldingOther"
+    placeholder="Enter your own answer"
+    style="display:none;margin-top:6px;"
+  >
+
+</label>
+<div id="conditionalFields-handover_after_health_safety" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <label class="wide">
+
+      Work description
+
+      <textarea
+        name="description"
+        rows="3"
+        placeholder="Describe the works handed over"
+      ></textarea>
+
+    </label>
+
+    <div id="conditionalFields-handover_after_description" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <label>
+
+      Handover date
+
+      <input
+        name="handoverDate"
+        type="date"
+      >
+
+    </label>
+<div id="conditionalFields-handover_after_handover_date" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+    <!-- CHECKLIST -->
+
+    <div class="wide">
+
+      <h3>Checklist</h3>
+
+    </div>
+
+
+    <div class="wide">
+
+      <div
+        style="
+          display:grid;
+          grid-template-columns:minmax(0,1fr) 45px 45px;
+          gap:8px 10px;
+          align-items:center;
+        "
+      >
+
+        <div></div>
+
+        <strong style="text-align:center;">
+          Yes
+        </strong>
+
+        <strong style="text-align:center;">
+          No
+        </strong>
+
+
+        <!-- CHECKLIST 1 -->
+
+        <div>
+          Current approved drawings, specification, RFI responses, setting-out data and revisions available at workface.
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="1"
+            data-answer="yes"
+            checked
+          >
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="1"
+            data-answer="no"
+          >
+        </div>
+
+
+        <!-- CHECKLIST 2 -->
+
+        <div>
+          Task-specific RAMS briefed; workers inducted; Safe Pass / CSCS / trade competence checked as applicable.
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="2"
+            data-answer="yes"
+            checked
+          >
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="2"
+            data-answer="no"
+          >
+        </div>
+
+
+        <!-- CHECKLIST 3 -->
+
+        <div>
+          Work area, access, lighting, scaffold / edge protection, temporary works, previous trade and substrate accepted
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="3"
+            data-answer="yes"
+            checked
+          >
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="3"
+            data-answer="no"
+          >
+        </div>
+
+
+        <!-- CHECKLIST 4 -->
+
+        <div>
+          Materials / products approved and traceable; plant, tools and test equipment inspected / certified / calibrated.
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="4"
+            data-answer="yes"
+            checked
+          >
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="4"
+            data-answer="no"
+          >
+        </div>
+
+
+        <!-- CHECKLIST 5 -->
+
+        <div>
+          Interfaces with adjacent trades, services, deliveries, exclusion zones and shared access agreed.
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="5"
+            data-answer="yes"
+            checked
+          >
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="5"
+            data-answer="no"
+          >
+        </div>
+
+
+        <!-- CHECKLIST 6 -->
+
+        <div>
+          Protection of completed work plus weather, water, dust, noise and environmental controls agreed.
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="6"
+            data-answer="yes"
+            checked
+          >
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="6"
+            data-answer="no"
+          >
+        </div>
+
+
+        <!-- CHECKLIST 7 -->
+
+        <div>
+          Hold / Witness Points, first-off, photos, tests and QA records identified; emergency, waste, housekeeping and security controls agreed.
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="7"
+            data-answer="yes"
+            checked
+          >
+        </div>
+
+        <div style="text-align:center;">
+          <input
+            type="checkbox"
+            class="takeback-check"
+            data-item="7"
+            data-answer="no"
+          >
+        </div>
+
+      </div>
+
+    </div>
+
+    <div id="conditionalFields-handover_after_checklist" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+    <div class="wide handover-notes-actions handover-notes-save-wrap">
+      <button
+        type="submit"
+        class="primary"
+        value="default"
+        id="handoverNotesSaveButton"
+      >
+        Save handover
+      </button>
+    </div>
+
+    <label class="wide handover-notes-field">
+      <span>Outstanding items preventing Work Permit close-out</span>
+      <textarea
+        name="handoverNotes"
+        rows="3"
+        placeholder="List the items preventing this Work Permit from being closed out"
+      ></textarea>
+    </label>
+
+    <div class="wide handover-notes-actions handover-update-wrap" id="updateHandoverWrap" hidden>
+      <button
+        type="submit"
+        class="primary"
+        value="default"
+        id="updateHandoverButton"
+      >
+        Update handover
+      </button>
+    </div>
+
+
+    <div class="wide" style="margin-top:12px;margin-bottom:22px;">
+      <div style="color:red;font-weight:600;">To be completed at Take Back stage</div>
+    </div>
+
+
+    <!-- DGSL TAKE BACK DETAILS -->
+
+<div class="wide">
+
+  <h3>DGSL Take Back Details</h3>
+
+</div>
+
+
+<label>
+
+  All works complete to drawings:
+
+  <select name="takeBackCompleteDrawings">
+
+    <option
+      value="To be completed"
+      style="color:red;"
+    >
+      To be completed
+    </option>
+
+    <option value="Yes">
+      Yes
+    </option>
+
+    <option value="No">
+      No
+    </option>
+
+    <option value="N/A">
+      N/A
+    </option>
+
+    <option value="Other">
+      Other
+    </option>
+
+  </select>
+
+  <input
+    type="text"
+    id="takeBackCompleteDrawingsOther"
+    placeholder="Enter your own answer"
+    style="display:none;margin-top:6px;"
+  >
+
+</label>
+<div id="conditionalFields-takeback_after_complete_drawings" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+<label>
+  Take Back Date
+
+  <input
+    name="takeBackDate"
+    type="date"
+  >
+</label>
+<div id="conditionalFields-takeback_after_date" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+<label>
+
+  Housekeeping at time of Take Back
+
+  <select name="takeBackHousekeeping">
+
+    <option
+      value="To be completed"
+      style="color:red;"
+    >
+      To be completed
+    </option>
+
+    <option value="Good">
+      Good
+    </option>
+
+    <option value="Bad">
+      Bad
+    </option>
+
+    <option value="80%">
+      80%
+    </option>
+
+    <option value="90%">
+      90%
+    </option>
+
+    <option value="N/A">
+      N/A
+    </option>
+
+    <option value="Other">
+      Other
+    </option>
+
+  </select>
+
+  <input
+    type="text"
+    id="takeBackHousekeepingOther"
+    placeholder="Enter your own answer"
+    style="display:none;margin-top:6px;"
+  >
+
+</label>
+<div id="conditionalFields-takeback_after_housekeeping" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+
+<label>
+
+  DG to Snag completed works
+
+  <select name="takeBackSnagCompleted">
+
+    <option
+      value="To be completed"
+      style="color:red;"
+    >
+      To be completed
+    </option>
+
+    <option value="Complete">
+      Complete
+    </option>
+
+    <option value="Final snag to be done">
+      Final snag to be done
+    </option>
+
+    <option value="N/A">
+      N/A
+    </option>
+
+    <option value="Other">
+      Other
+    </option>
+
+  </select>
+
+  <input
+    type="text"
+    id="takeBackSnagCompletedOther"
+    placeholder="Enter your own answer"
+    style="display:none;margin-top:6px;"
+  >
+
+</label>
+
+<div id="conditionalFields-takeback_after_snag" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+<div id="firstFixFields" class="wide first-fix-fields hidden">
+
+  <label>
+
+    Video/photographic records of First-Fix complete and submitted
+
+    <select name="firstFixRecordsStatus">
+      <option value="To be completed" selected>
+        To be completed
+      </option>
+      <option value="Yes">
+        Yes
+      </option>
+      <option value="No">
+        No
+      </option>
+      <option value="Outstanding">
+        Outstanding
+      </option>
+      <option value="Other">
+        Other
+      </option>
+    </select>
+
+    <input
+      type="text"
+      id="firstFixRecordsStatusOther"
+      name="firstFixRecordsStatusOther"
+      placeholder="Enter your own answer"
+      style="display:none;margin-top:6px;"
+    >
+
+  </label>
+
+  <label>
+
+    First-Fix Records: Location/Recipient
+
+    <input
+      type="text"
+      name="firstFixRecordsLocation"
+      placeholder="Enter storage location or name of person sent to"
+    >
+
+  </label>
+
+</div>
+
+<div id="conditionalFields-takeback_after_first_fix" class="wide conditional-fields-container hidden" aria-live="polite"></div>
+
+    <!-- NOTES -->
+
+    <label class="wide">
+
+      Notes / outstanding items
+
+      <textarea
+        name="notes"
+        rows="3"
+        placeholder="Enter any outstanding items, snags or notes"
+      ></textarea>
+
+    </label>
+
+
+    <!-- PHOTOS -->
+
+    <div class="wide site-photos-field">
+
+  <div class="site-photos-title">Site photos</div>
+
+  <button type="button" id="choosePhotosButton" class="photo-picker-button">Choose photos</button>
+
+  <input
+    class="photo-source-input"
+    id="photos"
+    name="photos"
+    type="file"
+    accept="image/*"
+    multiple
+  >
+  <input
+    class="photo-source-input"
+    id="cameraPhoto"
+    type="file"
+    accept="image/*"
+    capture="environment"
+  >
+  <input
+    class="photo-source-input"
+    id="photosFromFiles"
+    type="file"
+    multiple
+  >
+
+  <small>
+    Add photos from your library, camera or files.
+  </small>
+
+</div>
+
+    <div
+      id="photoPreview"
+      class="wide"
+      style="display:flex;flex-wrap:wrap;gap:10px;"
+    ></div>
+
+
+    <!-- STATUS -->
+
+    <label>
+
+      Status
+
+      <select name="status">
+
+        <option value="Work Permit Open">
+          Work Permit Open
+        </option>
+
+        <option value="Work Permit on Hold">
+          Work Permit on Hold
+        </option>
+
+        <option value="Work Permit Closed">
+          Work Permit Closed
+        </option>
+
+        <option value="Other">
+          Other
+        </option>
+
+      </select>
+
+      <input
+        type="text"
+        id="statusOther"
+        placeholder="Enter your own status"
+        style="display:none;margin-top:6px;"
+      >
+
+    </label>
+
+
+    <!-- DGSL SIGNATURE -->
+
+    <div class="wide">
+
+      <p>
+        <strong></strong>
+      </p>
+
+    </div>
+
+
+    <label>
+
+      DGSL representative
+
+      <input name="dgslSigner">
+
+    </label>
+
+
+    <div class="wide">
+
+      <p>
+        <strong>DGSL representative signature</strong>
+      </p>
+
+      <canvas
+        id="dgslSignature"
+        width="600"
+        height="180"
+        style="width:100%;max-width:600px;border:1px solid #ccc;border-radius:6px;touch-action:pan-y;background:#fff;"
+      ></canvas>
+
+      <button
+        type="button"
+        id="clearDgslSignature"
+      >
+        Clear signature
+      </button>
+
+    </div>
+
+
+  </div>
+
+
+  <div class="form-actions">
+
+    <button
+      type="button"
+      id="delete"
+      class="danger"
+    >
+      Delete record
+    </button>
+
+    <span></span>
+
+    <button
+      type="button"
+      id="cancel2"
+    >
+      Cancel
+    </button>
+
+    <button
+      class="primary"
+      value="default"
+    >
+      Save handover
+    </button>
+
+  </div>
+
+</form>
+
+</dialog>
+
+<dialog id="photoSourceMenu" class="photo-source-dialog" aria-labelledby="photoSourceMenuTitle">
+  <div class="photo-source-card">
+    <h3 id="photoSourceMenuTitle">Add site photos</h3>
+    <button type="button" class="photo-source-option" data-photo-source="library">Photo Library</button>
+    <button type="button" class="photo-source-option" data-photo-source="camera">Take Photo</button>
+    <button type="button" class="photo-source-option" data-photo-source="files">Choose Files</button>
+    <button type="button" class="photo-source-cancel" data-photo-source="cancel">Cancel</button>
+  </div>
+</dialog>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
+
+<script src="mail-config.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script src="app.js"></script>
+
+
+<div class="version-bar" aria-label="Website version">
+  DGSL Site Register · Version&nbsp;<span data-site-version></span>
+</div>
+
+</body>
 </html>
