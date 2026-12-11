@@ -28,3 +28,6 @@
 .ga2-list-signature-pad{display:block;width:min(100%,760px);height:145px;margin:6px 0 10px;border:1px solid #9aa79d;border-radius:4px;background:#fff;touch-action:none;cursor:crosshair}
 .ga2-list-signature-pad:focus-visible{outline:2px solid #257044;outline-offset:2px}
 .ga2-list-signature-clear{margin-bottom:16px}
+
+/* GA2 setup top-left back arrow. */
+.ga2-setup-heading{display:flex;align-items:center;gap:12px;margin:0 0 16px}.ga2-setup-heading h2{margin:0}.ga2-back-arrow{display:inline-grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid #cbd8cc;border-radius:9px;background:#e9f0e9;color:#174a2d;text-decoration:none}.ga2-back-arrow:hover{background:#dce9dc;color:#123b25}.ga2-back-arrow:focus-visible{outline:2px solid #78b72d;outline-offset:2px}.ga2-back-arrow svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
