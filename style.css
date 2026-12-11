@@ -69,3 +69,39 @@
 @media(max-width:900px){.ga2-list-toolbar{grid-template-columns:minmax(0,1.3fr) minmax(190px,.8fr)}}
 @media(max-width:700px){.ga2-list-toolbar{grid-template-columns:minmax(0,1fr)}}
 
+
+/* Shared open filter toolbar: controls stay distinct from the equipment rows. */
+.site-toolbar.find-certificates{grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr) auto;gap:14px;margin:18px 0 16px;padding:0 0 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.ga2-list-toolbar{grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);}
+.ga2-desktop-table{min-width:720px}
+.ga2-desktop-table th:first-child,.ga2-desktop-table td:first-child{width:58px;text-align:center}
+.ga2-desktop-table th:nth-child(2),.ga2-desktop-table td:nth-child(2){width:155px}
+.ga2-desktop-table th:nth-child(4),.ga2-desktop-table td:nth-child(4){width:190px}
+.ga2-desktop-table th:last-child,.ga2-desktop-table td:last-child{width:200px}
+.ga2-form-link{font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.ga2-form-link.is-view,.ga2-row-action-label.is-view{color:#17623a}
+.ga2-form-link.is-setup,.ga2-row-action-label.is-setup{color:#a36a00}
+.ga2-equipment-list{display:none}
+.ga2-equipment-row{grid-template-columns:minmax(0,1fr) max-content 40px;grid-template-areas:"main action arrow" "location action arrow";align-items:center;gap:4px 10px;padding:10px 11px}
+.ga2-row-action-label{grid-area:action;max-width:145px;font-size:12px;font-weight:650;text-align:right;line-height:1.25}
+.ga2-row-open{grid-area:arrow;display:grid;place-items:center;width:40px;height:40px;border-radius:7px;color:var(--green-900);-webkit-tap-highlight-color:transparent}
+.ga2-row-open:hover{background:#edf5ee}
+.ga2-row-chevron{width:18px;height:18px}
+@media(max-width:900px){.site-toolbar.find-certificates{grid-template-columns:minmax(0,1.25fr) minmax(190px,.8fr) auto}.ga2-list-toolbar{grid-template-columns:minmax(0,1.25fr) minmax(190px,.8fr)}}
+@media(max-width:700px){
+ .site-toolbar.find-certificates{grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0;padding:0 0 12px;border:0;border-bottom:1px solid var(--line);background:transparent}
+ .ga2-list-toolbar{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 0 12px}
+ .ga2-list-toolbar .certificate-search{grid-column:1/-1}
+ .ga2-list-toolbar .site-filter-label{grid-column:1/-1;width:100%}
+ .ga2-desktop-wrap{display:none!important}
+ .ga2-equipment-list{display:flex;flex-direction:column;gap:7px}
+ .ga2-equipment-row{grid-template-columns:minmax(0,1fr) max-content 40px;grid-template-areas:"main action arrow" "location action arrow";gap:4px 8px;padding:10px 8px;border:1px solid var(--line);border-radius:9px;background:#fff}
+ .ga2-row-main{grid-area:main;display:flex;align-items:baseline;gap:7px;min-width:0}
+ .ga2-row-main strong{overflow:hidden;color:var(--green-900);font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+ .ga2-row-serial{flex:0 0 auto;color:var(--muted);font-size:12px}
+ .ga2-row-location{grid-area:location;display:flex;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+ .ga2-row-site-label{color:var(--muted);font-size:10px}
+ .ga2-row-action-label{max-width:120px;font-size:11px}
+ .ga2-row-open{width:40px;height:40px}
+ .ga2-row-chevron{width:18px;height:18px}
+}
