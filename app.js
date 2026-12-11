@@ -357,7 +357,7 @@ async function renderGa2PdfEditor(container,seed,signatureData){
     widgets.forEach((a,index)=>{
       const rect=viewport.convertToViewportRectangle(a.rect),left=Math.min(rect[0],rect[2]),top=Math.min(rect[1],rect[3]),width=Math.abs(rect[2]-rect[0]),height=Math.abs(rect[3]-rect[1]),choice=index===0?'Choice1':'Choice2',label=document.createElement('label');
       label.className='ga2-pdf-radio';label.style.left=left+'px';label.style.top=top+'px';label.style.width=width+'px';label.style.height=height+'px';
-      const input=document.createElement('input');input.type='radio';input.name='pdf-'+name;input.value=choice;input.dataset.pdfRadio=name;input.checked=seed.choices[name]===choice;
+      const input=document.createElement('input');input.type='radio';input.name='pdf-'+name;input.value=choice;input.dataset.pdfRadio=name;input.checked=seed.choices[name]===choice;input.addEventListener('pointerdown',()=>{input.dataset.selectedBeforeTap=input.checked?'true':'false';});input.addEventListener('keydown',event=>{if(event.key===' ')input.dataset.selectedBeforeTap=input.checked?'true':'false';});input.addEventListener('click',()=>{const wasSelected=input.dataset.selectedBeforeTap==='true';input.dataset.selectedBeforeTap='false';if(wasSelected)setTimeout(()=>{if(input.checked){input.checked=false;input.dispatchEvent(new Event('change',{bubbles:true}));}},0);});
       input.setAttribute('aria-label',(Number(name.replace('Group',''))<=14?'Inspected':'Good working order')+' '+(choice==='Choice1'?'Yes':'No'));
       const mark=document.createElement('span');mark.className='ga2-pdf-radio-mark';label.append(input,mark);overlay.appendChild(label);
     });
