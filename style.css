@@ -105,3 +105,29 @@
  .ga2-row-open{width:40px;height:40px}
  .ga2-row-chevron{width:18px;height:18px}
 }
+
+/* Mobile branded header: taller, roomier and using the supplied transparent DGSL mark. */
+.brand-logo-mobile{display:none}
+@media(max-width:700px){
+ .topbar{min-height:124px;padding:20px 12px;gap:8px;align-items:center}
+ .brand-block{flex:1 1 auto;min-width:0;gap:8px}
+ .brand-logo-desktop{display:none!important}
+ .brand-logo-mobile{display:block;width:150px;height:auto;flex:0 0 150px;object-fit:contain;background:transparent;border:0;border-radius:0}
+ .brand-divider{height:44px;flex:0 0 2px}
+ .brand-titles{min-width:0;white-space:normal}
+ .brand-titles strong{font-size:18px;line-height:1.15;white-space:nowrap}
+ .brand-titles small{font-size:12px;line-height:1.25;margin-top:4px}
+ .account-wrap{flex:0 0 auto}
+ .account-trigger{min-width:44px;min-height:44px;justify-content:center;padding:2px 4px}
+ .account-trigger .avatar{width:38px;height:38px}
+}
+@media(max-width:380px){
+ .topbar{min-height:116px;padding:18px 10px}
+ .brand-block{gap:6px}
+ .brand-logo-mobile{width:120px;flex-basis:120px}
+ .brand-divider{height:40px}
+ .brand-titles strong{font-size:16px}
+ .brand-titles small{font-size:11px}
+ .account-trigger{min-width:40px;min-height:40px}
+ .account-trigger .avatar{width:34px;height:34px}
+}
