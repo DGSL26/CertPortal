@@ -18,3 +18,8 @@
 #ga2-site-list-panel{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:9px;background:#f8faf8}
 #ga2-site-list-panel .version{margin:10px 0 0}
 #ga2-individual-panel>p{margin:14px 0;color:var(--muted)}
+
+/* Compact, accessible GA2 undo and redo controls across screen sizes. */
+.ga2-signature-tools .ga2-history-button{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:40px;padding:0;font:28px/1 Arial,Helvetica,sans-serif}
+.ga2-signature-tools .ga2-history-button span{display:block;transform:translateY(-1px)}
+@media(max-width:700px){.ga2-signature-tools .ga2-history-button{flex:0 0 44px;width:44px;min-width:44px}}
