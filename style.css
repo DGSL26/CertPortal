@@ -222,3 +222,14 @@
  html,body{background:#0b2f1b;}
  .topbar{padding-top:calc(8px + env(safe-area-inset-top,0px));background:#0b2f1b;box-shadow:none;}
 }
+/* Phone content panel: leave a visible canvas gutter around each page window. */
+@media (max-width:700px){
+ .container{padding:0 15px;margin:14px auto;}
+ .container>.card{width:100%;margin:12px 0;border-radius:18px;}
+}
+/* On iOS Home Screen, keep the status safe area green and page gutters light. */
+@media (display-mode:standalone) and (max-width:700px){
+ html{background:#0b2f1b;}
+ body{background:var(--canvas);}
+ .topbar{overflow:visible;}
+}
