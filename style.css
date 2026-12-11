@@ -34,3 +34,6 @@
 
 /* Keep mobile GA2 PDF overlay fields within their PDF widget bounds. */
 .ga2-pdf-text{min-width:0!important;min-height:0!important}
+
+/* Pinch zoom stays inside the touch-device GA2 PDF window. */
+.ga2-pdf-scroll.ga2-pdf-touch-viewer{position:relative;max-height:72vh;overflow:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:none}.ga2-pdf-zoom-stage{position:relative;flex:0 0 auto;min-width:0}.ga2-pdf-touch-viewer .ga2-pdf-page{transform-origin:top left;will-change:transform}
