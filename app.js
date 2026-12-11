@@ -341,10 +341,10 @@ async function renderGa2PdfEditor(container,seed,signatureData){
   const source=await fetch('./ga_2_form.pdf');if(!source.ok)throw Error('Could not load the supplied GA2 PDF. Upload ga_2_form.pdf beside app.js on GitHub Pages.');
   const bytes=new Uint8Array(await source.arrayBuffer()),pdf=await window.pdfjsLib.getDocument({data:bytes}).promise,page=await pdf.getPage(1),baseViewport=page.getViewport({scale:1});
   const targetWidth=Math.min(1100,Math.max(260,container.clientWidth-16)),scale=Math.min(1.45,targetWidth/baseViewport.width),viewport=page.getViewport({scale});
-  const pageBox=document.createElement('div');pageBox.className='ga2-pdf-page';pageBox.style.width=viewport.width+'px';pageBox.style.height=viewport.height+'px';
-  const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';pageBox.appendChild(canvas);
+  const pageBox=document.createElement('div');pageBox.className='ga2-pdf-page';pageBox.style.width=viewport.width+'px';pageBox.style.height=viewport.height+'px';pageBox.addEventListener('pointerdown',event=>{if(!event.target.closest('.ga2-pdf-signature-pad'))deactivateSignature();});
+  const canvas=document.createElement('canvas'),outputScale=Math.max(1,Math.min(window.devicePixelRatio||1,3));canvas.width=Math.ceil(viewport.width*outputScale);canvas.height=Math.ceil(viewport.height*outputScale);canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';pageBox.appendChild(canvas);
   const overlay=document.createElement('div');overlay.className='ga2-pdf-overlay';pageBox.appendChild(overlay);container.replaceChildren(pageBox);
-  await page.render({canvasContext:canvas.getContext('2d'),viewport:viewport,annotationMode:window.pdfjsLib.AnnotationMode.DISABLE}).promise;
+  await page.render({canvasContext:canvas.getContext('2d'),viewport:viewport,transform:outputScale===1?null:[outputScale,0,0,outputScale,0,0],annotationMode:window.pdfjsLib.AnnotationMode.DISABLE}).promise;
   const annotations=await page.getAnnotations({intent:'display'}),radioGroups=new Map();
   annotations.filter(a=>a.fieldType==='Btn'&&a.fieldName&&a.fieldName.startsWith('Group')).forEach(a=>{if(!radioGroups.has(a.fieldName))radioGroups.set(a.fieldName,[]);radioGroups.get(a.fieldName).push(a);});
   for(const [name,widgets] of radioGroups){
@@ -369,6 +369,7 @@ async function renderGa2PdfEditor(container,seed,signatureData){
   const controls={undo:document.getElementById('ga2-undo-name'),redo:document.getElementById('ga2-redo-name')};
   const refreshButtons=()=>{const state=signatureStates.get(activeSignature);if(controls.undo)controls.undo.disabled=!state||state.undo.length<2;if(controls.redo)controls.redo.disabled=!state||!state.redo.length;};
   const activateSignature=field=>{activeSignature=field;signatureStates.forEach((state,key)=>state.pad.classList.toggle('is-active',key===field));refreshButtons();};
+  const deactivateSignature=()=>{activeSignature=null;signatureStates.forEach(state=>state.pad.classList.remove('is-active'));refreshButtons();};
   const openSignatureModal=state=>{
     if(!useSignatureModal)return;
     activateSignature(state.field);
@@ -378,7 +379,7 @@ async function renderGa2PdfEditor(container,seed,signatureData){
     modalCanvas.width=Math.max(1,Math.round(width*dpr));modalCanvas.height=Math.max(1,Math.round(height*dpr));modalCtx.scale(dpr,dpr);modalCtx.strokeStyle='#111';modalCtx.lineWidth=Math.max(3,Math.min(5,width/90));modalCtx.lineCap='round';modalCtx.lineJoin='round';modalCanvas.tabIndex=0;
     let drawing=false,hasContent=state.hasContent;
     if(state.hasContent)modalCtx.drawImage(state.pad,0,0,width,height);
-    const close=()=>{backdrop.remove();document.body.style.overflow=oldOverflow;};
+    const close=()=>{backdrop.remove();document.body.style.overflow=oldOverflow;deactivateSignature();};
     document.body.style.overflow='hidden';
     backdrop.querySelector('.ga2-signature-modal-close').addEventListener('click',close);
     backdrop.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}});
