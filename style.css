@@ -37,3 +37,35 @@
 
 /* Pinch zoom stays inside the touch-device GA2 PDF window. */
 .ga2-pdf-scroll.ga2-pdf-touch-viewer{position:relative;max-height:72vh;overflow:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:none}.ga2-pdf-zoom-stage{position:relative;flex:0 0 auto;min-width:0}.ga2-pdf-touch-viewer .ga2-pdf-page{transform-origin:top left;will-change:transform}
+/* Compact GA2 register rows with the same search and site controls as GA1. */
+.ga2-list-toolbar{margin:18px 0 14px}
+.ga2-equipment-list{display:flex;flex-direction:column;gap:8px}
+.ga2-equipment-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.55fr) max-content 20px;grid-template-areas:"main location status arrow";align-items:center;gap:8px 14px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);text-decoration:none;transition:background .12s,border-color .12s}
+.ga2-equipment-row:hover{background:#f6faf6;border-color:#b8cdbb}
+.ga2-row-main{grid-area:main;display:flex;align-items:baseline;gap:9px;min-width:0}
+.ga2-row-main strong{overflow:hidden;color:var(--green-900);font-size:15px;text-overflow:ellipsis;white-space:nowrap}
+.ga2-row-serial{flex:0 0 auto;color:var(--muted);font-size:13px}
+.ga2-row-location{grid-area:location;display:flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.ga2-row-site-label{color:var(--muted);font-size:11px}
+.ga2-row-status{grid-area:status;display:inline-flex;align-items:center;justify-content:center;max-width:210px;padding:6px 9px;border-radius:999px;background:#edf5ee;color:var(--green-800);font-size:12px;font-weight:650;line-height:1.2;text-align:center}
+.ga2-row-chevron{grid-area:arrow;width:18px;height:18px;fill:none;stroke:#506357;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ga2-list-loading,.ga2-list-empty{padding:16px;color:var(--muted);text-align:center}
+@media(max-width:700px){
+ .ga2-list-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+ .ga2-list-toolbar .certificate-search,.ga2-list-toolbar .site-filter-label{grid-column:1;min-width:0;width:100%}
+ .ga2-list-toolbar .site-filter-label{gap:4px}
+ .ga2-equipment-list{gap:7px}
+ .ga2-equipment-row{grid-template-columns:minmax(0,1fr) max-content 18px;grid-template-areas:"main status arrow" "location status arrow";gap:4px 8px;padding:10px 11px}
+ .ga2-row-main{gap:7px}
+ .ga2-row-main strong{font-size:14px}
+ .ga2-row-serial{font-size:12px}
+ .ga2-row-location{font-size:12px}
+ .ga2-row-site-label{font-size:10px}
+ .ga2-row-status{max-width:132px;padding:5px 7px;font-size:10px}
+ .ga2-row-chevron{width:16px;height:16px}
+}
+
+.ga2-list-toolbar{grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr)}
+@media(max-width:900px){.ga2-list-toolbar{grid-template-columns:minmax(0,1.3fr) minmax(190px,.8fr)}}
+@media(max-width:700px){.ga2-list-toolbar{grid-template-columns:minmax(0,1fr)}}
+
