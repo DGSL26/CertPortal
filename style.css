@@ -309,6 +309,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .admin-delete-account svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 .admin-current-account{grid-column:1/-1;margin:2px 0 0;color:var(--muted);font-size:13px;}
 .admin-account-message,.admin-account-loading{margin:0;padding:16px;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:#fafcfa;}
+/* Keep the light page canvas covering the viewport on short pages. */
+body{min-height:100vh;min-height:100dvh;}
 @media(max-width:700px){
   .admin-page-title{align-items:flex-start;flex-direction:row;gap:12px;}
   .admin-page-title h1{font-size:24px;}
