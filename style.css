@@ -243,3 +243,17 @@
  .container{padding-left:15px;padding-right:15px;}
  .container>.card{margin-left:0;margin-right:0;width:100%;}
 }
+/* Solid iPhone top safe area in the brand green; the page canvas stays light grey. */
+html{background:#0b2f1b;}
+body{background:#eff3ef;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0b2f1b;z-index:999;pointer-events:none;}
+@media (max-width:700px){
+ .topbar{padding-top:calc(8px + env(safe-area-inset-top,0px));}
+ .container{padding-left:15px;padding-right:15px;}
+ .container>.card{margin-left:0;margin-right:0;width:100%;}
+}
+@media (display-mode:standalone) and (max-width:700px){
+ html,body{background:#0b2f1b;}
+ body{background:#eff3ef;}
+ .topbar{background:#0b2f1b;}
+}
