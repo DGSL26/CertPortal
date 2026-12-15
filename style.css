@@ -271,3 +271,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
  body::before{height:env(safe-area-inset-top,0px);background:#0b2f1b;}
  .topbar{background:#0b2f1b !important;}
 }
+/* Match the dashboard Add site action to the compact single-line Add GA1 action. */
+.site-dashboard .page-title>div{min-width:0;flex:1 1 auto;}
+.site-dashboard .page-title>[data-add-site]{flex:0 0 auto;width:auto;min-width:max-content;white-space:nowrap;padding:10px 14px;}
+/* Keep the email-recipient action compact on small screens. */
+.email-alert-page-title>#email-alert-edit-recipients{flex:0 0 auto;width:auto;min-width:max-content;white-space:nowrap;padding:10px 12px;font-size:14px;}
+/* Keep the DGSL logo's source aspect ratio at every header size. */
+.topbar .brand-logo{height:auto!important;max-height:none;aspect-ratio:717/111;object-fit:contain!important;background:transparent!important;border:0!important;}
+/* Use the exact same outline download glyph as the phone navigation tab. */
+.download-icon svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
