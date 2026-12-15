@@ -257,3 +257,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
  body{background:#eff3ef;}
  .topbar{background:#0b2f1b;}
 }
+/* Inset the actual page panel (main.card.container) on phones. */
+@media (max-width:700px){
+ .card.container{width:calc(100% - 30px);max-width:none;margin:14px auto 12px;padding:18px;border-radius:18px;}
+}
