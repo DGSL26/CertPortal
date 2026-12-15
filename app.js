@@ -235,9 +235,9 @@ async function sitesPage(){
 }
 async function adminCall(data){const x=await db.functions.invoke(cfg.adminFunction||'ga1-admin',{body:data});if(x.error){let message=x.error.message||'The account request failed.';const response=x.error.context;if(response&&typeof response.json==='function'){try{const body=await response.clone().json();if(body&&body.error)message=body.error;}catch(_){try{const body=await response.clone().text();if(body)message=body;}catch(__){}}}throw Error(message);}if(x.data&&x.data.error)throw Error(x.data.error);return x.data;}
 async function adminPage(){
-  shell('<main class="card container"><div class="page-title"><div><h1>Manage user accounts</h1><p>Create accounts and manage roles for CertPortal users.</p></div><button class="primary" type="button" data-open-create-user>＋ Create New Account</button></div>'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+'<h2>Accounts</h2><div class="table-wrap"><table class="users-table"><thead><tr><th>Email</th><th>Role</th><th>Change role</th><th>Remove</th></tr></thead><tbody><tr><td colspan="4">Loading…</td></tr></tbody></table></div></main>');
+  shell('<main class="card container admin-accounts"><div class="page-title admin-page-title"><div><h1>Manage accounts</h1><p>Create accounts and manage roles for CertPortal users.</p></div><button class="primary admin-create-account-button" type="button" data-open-create-user>＋ Create account</button></div>'+(notice?'<p class="notice">'+esc(notice)+'</p>':'')+'<h2>Accounts</h2><div class="admin-account-list" aria-live="polite"><p class="admin-account-loading">Loading accounts…</p></div></main>');
   notice='';
-  const tb=document.querySelector('.users-table tbody');
+  const accountList=root.querySelector('.admin-account-list');
   root.querySelector('[data-open-create-user]').onclick=()=>{
     const modal=document.createElement('div');
     modal.className='site-modal-backdrop';
@@ -262,24 +262,32 @@ async function adminPage(){
     };
   };
   const warmed=await ensureOptionalAppData();
-  if(warmed.adminError){tb.innerHTML='<tr><td colspan="4">'+esc(warmed.adminError.message||'Could not load accounts.')+'</td></tr>';return;}
-  const users=warmed.users||[];tb.innerHTML='';
+  if(warmed.adminError){accountList.innerHTML='<p class="admin-account-message">'+esc(warmed.adminError.message||'Could not load accounts.')+'</p>';return;}
+  const users=warmed.users||[];accountList.innerHTML='';
+  if(!users.length){accountList.innerHTML='<p class="admin-account-message">No accounts have been added yet.</p>';return;}
   users.forEach(user=>{
-    const row=document.createElement('tr'),role=String(user.role||'viewer').toLowerCase();
-    row.innerHTML='<td>'+esc(user.email)+'</td><td>'+roleLabel(role)+'</td><td><select data-role="'+esc(user.user_id)+'"><option value="viewer" '+(role==='viewer'?'selected':'')+'>Viewer</option><option value="editor" '+(role==='editor'?'selected':'')+'>Editor</option><option value="admin" '+(role==='admin'?'selected':'')+'>Admin</option></select> <button class="small" data-save="'+esc(user.user_id)+'">Save</button><span class="role-save-status" data-role-status role="status" aria-live="polite"></span></td><td>'+(user.user_id===session.user.id?'Current account':'<button class="small danger" data-remove="'+esc(user.user_id)+'">Remove</button>')+'</td>';
-    tb.appendChild(row);
+    const row=document.createElement('article'),role=String(user.role||'viewer').toLowerCase(),isCurrent=user.user_id===session.user.id;
+    const initial=String(user.email||'?').trim().charAt(0).toUpperCase()||'?';
+    row.className='admin-account-card';row.dataset.accountId=user.user_id;
+    row.innerHTML='<div class="admin-account-summary"><span class="admin-account-avatar" aria-hidden="true">'+esc(initial)+'</span><div class="admin-account-identity"><strong>'+esc(user.email)+'</strong><span class="admin-role-badge">'+esc(roleLabel(role))+'</span></div><button class="admin-manage-button" type="button" data-toggle-account="'+esc(user.user_id)+'" aria-expanded="false">Manage <span aria-hidden="true">›</span></button></div><div class="admin-account-details" data-account-details hidden><label class="admin-role-field">Role<select data-role="'+esc(user.user_id)+'"><option value="viewer" '+(role==='viewer'?'selected':'')+'>Viewer</option><option value="editor" '+(role==='editor'?'selected':'')+'>Editor</option><option value="admin" '+(role==='admin'?'selected':'')+'>Admin</option></select></label><div class="admin-account-actions"><span class="role-save-status" data-role-status role="status" aria-live="polite"></span><button class="primary admin-save-role" type="button" data-save="'+esc(user.user_id)+'">Save changes</button></div>'+(isCurrent?'<p class="admin-current-account">This is your current account.</p>':'<button class="admin-delete-account" type="button" data-remove="'+esc(user.user_id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg><span>Delete account</span></button>')+'</div>';
+    accountList.appendChild(row);
   });
-  tb.querySelectorAll('[data-save]').forEach(button=>button.onclick=async()=>{
-    const row=button.closest('tr'),status=row.querySelector('[data-role-status]'),role=tb.querySelector('[data-role="'+button.dataset.save+'"]').value;
+  accountList.querySelectorAll('[data-toggle-account]').forEach(button=>button.onclick=()=>{
+    const row=button.closest('.admin-account-card'),details=row.querySelector('[data-account-details]'),open=button.getAttribute('aria-expanded')==='true';
+    button.setAttribute('aria-expanded',String(!open));details.hidden=open;row.classList.toggle('is-open',!open);button.querySelector('span').textContent=open?'›':'⌄';
+  });
+  accountList.querySelectorAll('[data-save]').forEach(button=>button.onclick=async()=>{
+    const row=button.closest('.admin-account-card'),status=row.querySelector('[data-role-status]'),role=row.querySelector('[data-role]').value;
     button.disabled=true;button.textContent='Saving…';status.className='role-save-status';status.textContent='Saving…';
-    try{await adminCall({action:'role',userId:button.dataset.save,role});row.cells[1].textContent=roleLabel(role);status.className='role-save-status saved';status.textContent='Role saved.';button.textContent='Saved';setTimeout(()=>{if(button.isConnected)button.textContent='Save';},1800);}
-    catch(error){status.className='role-save-status failed';status.textContent=error.message||'Could not save role.';button.textContent='Retry';}
-    finally{button.disabled=false;}
+    try{await adminCall({action:'role',userId:button.dataset.save,role});row.querySelector('.admin-role-badge').textContent=roleLabel(role);status.className='role-save-status saved';status.textContent='Role saved.';button.textContent='Saved';setTimeout(()=>{if(button.isConnected){button.textContent='Save changes';button.disabled=false;}},1800);}
+    catch(error){status.className='role-save-status failed';status.textContent=error.message||'Could not save role.';button.textContent='Retry';button.disabled=false;}
   });
-  tb.querySelectorAll('[data-remove]').forEach(button=>button.onclick=async()=>{
-    if(!confirm('Remove this account?'))return;
-    try{await adminCall({action:'remove',userId:button.dataset.remove});appDataCache=null;notice='Account removed.';await adminPage();}
-    catch(error){alert(error.message);}
+  accountList.querySelectorAll('[data-remove]').forEach(button=>button.onclick=async()=>{
+    const row=button.closest('.admin-account-card'),email=row.querySelector('.admin-account-identity strong').textContent;
+    if(!confirm('Delete the account for '+email+'? This cannot be undone.'))return;
+    button.disabled=true;
+    try{await adminCall({action:'remove',userId:button.dataset.remove});appDataCache=null;notice='Account deleted.';await adminPage();}
+    catch(error){alert(error.message);button.disabled=false;}
   });
 }const GA2_COMPONENTS=[
   ['rated_capacity','Rated capacity indicator / limiter'],['wire_rope','Wire rope and chain systems'],
