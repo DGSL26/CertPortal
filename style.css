@@ -328,3 +328,46 @@ body{min-height:100vh;min-height:100dvh;}
   .admin-save-role{min-width:130px;}
   .admin-delete-account{grid-column:auto;justify-self:start;border-top:1px solid var(--line)!important;width:100%;padding:8px 2px 0!important;}
 }
+
+/* Phone Home dashboard: overall totals above, expiry counts inside each site card. */
+.site-summary-section-heading,.site-summary-cards{display:none;}
+@media(max-width:700px){
+  .site-dashboard{display:flex;flex-direction:column;}
+  .site-dashboard>.page-title{align-items:center;flex-direction:row;}
+  .site-dashboard>.page-title p{display:none;}
+  .site-dashboard>.page-title{order:0;}
+  .site-dashboard>.site-summary-toolbar{order:1;}
+  .site-dashboard>.dashboard-metrics{order:2;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .site-dashboard>.dashboard-metrics .dashboard-metric.expired,
+  .site-dashboard>.dashboard-metrics .dashboard-metric.due{display:none!important;}
+  .site-dashboard>.site-summary-section-heading{order:3;display:flex;align-items:center;gap:10px;margin:2px 0 10px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .site-summary-section-heading::before,.site-summary-section-heading::after{content:"";height:1px;flex:1;background:var(--line);}
+  .site-dashboard>.site-summary-cards{order:4;display:grid;gap:10px;}
+  .site-summary-card{position:relative;min-width:0;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fff;box-shadow:0 2px 8px #18301b08;}
+  .site-summary-card[hidden]{display:none!important;}
+  .site-summary-card-head{display:flex;align-items:center;gap:8px;min-height:34px;margin-bottom:8px;}
+  .site-card-location-icon{width:24px;height:24px;flex:0 0 24px;color:var(--green-800);}
+  .site-card-location-icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .site-summary-card-head>strong{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;color:var(--green-900);font-size:15px;line-height:1.25;}
+  .site-card-menu-wrap{position:relative;flex:0 0 auto;}
+  .site-card-menu-trigger{width:38px;height:36px;padding:0!important;border:0!important;border-radius:8px!important;background:#edf5ee!important;color:var(--green-800)!important;}
+  .site-card-menu-trigger:hover,.site-card-menu-trigger[aria-expanded=true]{background:#e2eee3!important;}
+  .site-card-menu-trigger svg{width:20px;height:20px;fill:currentColor;}
+  .site-card-menu{position:absolute;z-index:20;right:0;top:calc(100% + 4px);min-width:142px;padding:5px;border:1px solid var(--line);border-radius:9px;background:#fff;box-shadow:0 8px 22px #14281b24;}
+  .site-card-menu[hidden]{display:none!important;}
+  .site-card-menu button{display:flex;width:100%;justify-content:flex-start;min-height:40px;padding:8px 10px!important;border-radius:6px!important;background:transparent!important;color:var(--green-900)!important;font-size:13px;font-weight:600;}
+  .site-card-menu button:hover{background:#edf5ee!important;}
+  .site-card-menu .delete-site-menu-item{color:#bb2737!important;}
+  .site-card-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;}
+  .site-card-metric{min-width:0;min-height:54px;display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:5px;padding:6px;border-radius:8px;background:#edf6ed;color:var(--green-800);}
+  .site-card-metric svg{grid-column:1;grid-row:1/3;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .site-card-metric strong{grid-column:2;grid-row:1;font-size:16px;line-height:1.05;}
+  .site-card-metric span{grid-column:2;grid-row:2;font-size:10px;line-height:1.2;color:#53645a;white-space:nowrap;}
+  .site-card-metric.site-card-expired{background:#fff0f1;color:#c22d3d;}
+  .site-card-metric.site-card-expired span{color:#7b5256;}
+  .site-card-metric.site-card-due{background:#fff6e3;color:#b27600;}
+  .site-card-metric.site-card-due span{color:#786646;}
+  .site-summary-card .site-open-button{width:100%;min-height:40px;padding:8px 12px;border-radius:7px;background:var(--green-700);color:#fff;font-size:14px;}
+  .site-summary-card .site-open-button:hover{background:var(--green-900);}
+  .site-dashboard>.site-summary-table-wrap{display:none!important;}
+}
