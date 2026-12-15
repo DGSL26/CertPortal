@@ -261,3 +261,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media (max-width:700px){
  .card.container{width:calc(100% - 30px);max-width:none;margin:14px auto 12px;padding:18px;border-radius:18px;}
 }
+/* iPhone Home Screen: reserve the status safe area inside the solid green sticky header. */
+@media (max-width:700px){
+ .topbar{position:sticky !important;top:0;z-index:1000;min-height:78px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;background:#0b2f1b !important;box-shadow:none;}
+}
+@media (display-mode:standalone) and (max-width:700px){
+ html{background:#0b2f1b !important;}
+ body{background:#eff3ef !important;}
+ body::before{height:env(safe-area-inset-top,0px);background:#0b2f1b;}
+ .topbar{background:#0b2f1b !important;}
+}
