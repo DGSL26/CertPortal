@@ -405,3 +405,7 @@ body{min-height:100vh;min-height:100dvh;}
   .topbar>.nav a{min-height:42px;display:inline-flex;align-items:center;padding:7px clamp(3px,.65vw,7px);font-size:clamp(11.5px,1.55vw,14px)}
   .topbar .account-trigger .avatar{width:36px;height:36px;flex-basis:36px;font-size:14px}
 }
+/* Tablet GA1 table: give expiry badges room from the column edges. */
+@media (min-width:701px) and (max-width:1024px){
+  #machines th:nth-child(6),#machines tbody td:nth-child(6){width:146px;min-width:146px;padding-left:14px;padding-right:18px}
+}
