@@ -456,3 +456,26 @@ body{min-height:100vh;min-height:100dvh;}
  .downloads-weekly-section .downloads-row-name{grid-column:2;grid-row:1}.downloads-weekly-section .downloads-row-description{grid-column:2;grid-row:2}.downloads-weekly-section .downloads-row-icon{grid-row:1/3}.downloads-weekly-section .downloads-folder-button{grid-column:3;grid-row:1/3}
  .downloads-folder-button{min-height:34px;padding:6px 8px;font-size:11px}
 }
+/* Match the wider Email workspace and make Downloads controls easier to see. */
+@media(min-width:701px){
+ .downloads-redesigned{width:calc(100% - 40px);max-width:none;margin:24px auto;padding:30px 32px 28px}
+ .downloads-redesigned>.page-title{margin-bottom:20px}
+ .downloads-redesigned>.page-title h1{font-size:34px}
+ .downloads-redesigned>.page-title p{font-size:17px}
+ .downloads-site-filter{gap:14px;margin-bottom:26px;padding-bottom:18px}
+ .downloads-site-filter label{font-size:16px}
+ .downloads-site-filter select{width:320px;min-height:46px;padding:9px 12px;font-size:16px}
+ .downloads-site-filter span{font-size:14px}
+ .downloads-section-heading{gap:12px;padding-bottom:12px}
+ .downloads-section-heading::before{width:4px;height:26px}
+ .downloads-section-heading h2{font-size:22px}
+ .downloads-row{grid-template-columns:32px minmax(160px,.9fr) minmax(170px,1.1fr) 112px 112px;gap:16px;min-height:64px;padding:10px 12px}
+ .downloads-row-icon svg{width:21px;height:21px}
+ .downloads-row-name{font-size:16px}
+ .downloads-row-description{font-size:15px}
+ .download-format-button{min-height:42px;padding:8px 12px;font-size:15px}
+ .download-format-button svg,.downloads-folder-button svg{width:17px;height:17px}
+ .downloads-weekly-section{margin-top:16px;padding-top:14px}
+ .downloads-weekly-section .downloads-row{grid-template-columns:32px minmax(160px,.9fr) minmax(170px,1.1fr) auto}
+ .downloads-folder-button{min-height:44px;padding:9px 16px;font-size:15px}
+}
