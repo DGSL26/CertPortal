@@ -417,7 +417,7 @@ body{min-height:100vh;min-height:100dvh;}
 .ga1-pdf-site-filter{display:block;width:100%;margin:0 0 12px;color:var(--muted);font-size:14px;font-weight:700}.ga1-pdf-site-filter select{width:100%;margin-top:5px}
 
 /* Compact icon-led Downloads layout. */
-.downloads-redesigned{max-width:1180px;padding-top:22px;padding-bottom:24px}
+.downloads-redesigned{width:calc(100% - 48px);max-width:1540px;padding-top:22px;padding-bottom:24px}
 .downloads-redesigned>.page-title{margin-bottom:13px}
 .downloads-redesigned>.page-title p{margin:0;color:var(--muted);font-size:14px}
 .downloads-site-filter{display:flex;align-items:center;gap:10px;margin:0 0 20px;padding:0 0 12px;border-bottom:1px solid var(--line)}
@@ -434,8 +434,8 @@ body{min-height:100vh;min-height:100dvh;}
 .downloads-row-name{min-width:0;color:var(--ink);font-size:13px;font-weight:700}.downloads-row-description{min-width:0;color:var(--muted);font-size:12px;line-height:1.3}
 
 
-.download-format-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:29px;padding:4px 8px;border:1px solid #c7d6ca;border-radius:5px;background:#fff;color:var(--green-900);font-size:12px;font-weight:700;line-height:1;cursor:pointer}
-.download-format-button:hover{border-color:var(--green-600);background:#f3f8f3}
+.download-format-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:29px;padding:4px 8px;border:1px solid #c7d6ca!important;border-radius:5px;background:#fff!important;color:var(--green-900)!important;font-size:12px;font-weight:700;line-height:1;cursor:pointer}
+.download-format-button:hover{border-color:var(--green-600)!important;background:#f3f8f3!important;color:var(--green-900)!important}
 .download-format-button svg,.downloads-folder-button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .downloads-weekly-section{margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
 .downloads-weekly-section .downloads-row{grid-template-columns:26px minmax(0,1.2fr) minmax(120px,1fr) auto;}
