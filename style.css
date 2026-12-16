@@ -458,7 +458,7 @@ body{min-height:100vh;min-height:100dvh;}
 }
 /* Match the wider Email workspace and make Downloads controls easier to see. */
 @media(min-width:701px){
- .downloads-redesigned{width:calc(100% - 40px);max-width:none;margin:24px auto;padding:30px 32px 28px}
+ .downloads-redesigned{width:auto;max-width:1540px;margin:24px auto;padding:30px 32px 28px}
  .downloads-redesigned>.page-title{margin-bottom:20px}
  .downloads-redesigned>.page-title h1{font-size:34px}
  .downloads-redesigned>.page-title p{font-size:17px}
