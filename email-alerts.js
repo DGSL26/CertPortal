@@ -78,7 +78,7 @@
     return btoa(binary);
   }
 
-  async function send(rows, recipients, config, status) {
+  async function send(rows, recipients, ccRecipients, bccRecipients, config, status) {
     const { accessToken, sender } = await getAccessToken(config, status);
     const signatureLogo = await signatureLogoBase64();
     const message = {
@@ -94,7 +94,9 @@
         isInline: true
       }]
     };
-    status.textContent = `Sending ${rows.length} GA1 alert(s) to ${recipients.length} recipient${recipients.length === 1 ? '' : 's'} from ${sender}…`;
+    if (ccRecipients.length) message.ccRecipients = ccRecipients.map(address => ({ emailAddress: { address } }));
+    if (bccRecipients.length) message.bccRecipients = bccRecipients.map(address => ({ emailAddress: { address } }));
+    status.textContent = `Sending ${rows.length} GA1 alert(s) to ${recipients.length} recipient${recipients.length === 1 ? '' : 's'}${ccRecipients.length ? `, with ${ccRecipients.length} CC` : ''}${bccRecipients.length ? ` and ${bccRecipients.length} BCC` : ''} from ${sender}…`;
     const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -129,6 +131,8 @@
     const totalCount=document.getElementById('email-alert-total'),expiredCount=document.getElementById('email-alert-expired'),soonCount=document.getElementById('email-alert-soon');
     let rows = [];
     let recipients = [];
+    let ccRecipients = [];
+    let bccRecipients = [];
     let sites = [];
     let selectedRecipients = new Set();
     let selectedSites = new Set();
@@ -150,6 +154,8 @@
         recipients = Array.isArray(saved.data?.recipient_emails) ? saved.data.recipient_emails : [];
         if (!recipients.length && saved.data?.recipient_email) recipients = [saved.data.recipient_email];
         recipients = normalize(recipients);
+        ccRecipients = normalize(saved.data?.cc_emails || []);
+        bccRecipients = normalize(saved.data?.bcc_emails || []);
         selectedRecipients = new Set();
         drawRecipients();
         drawSites();
@@ -278,10 +284,12 @@
       let draft = [...recipients];
       const overlay = document.createElement('div');
       overlay.className = 'email-recipient-backdrop';
-      overlay.innerHTML = `<section class="email-recipient-modal" role="dialog" aria-modal="true" aria-labelledby="email-recipient-title"><button class="email-modal-close" type="button" aria-label="Close">×</button><h2 id="email-recipient-title">Edit email recipients</h2><p>These people will receive the GA1 expiry emails.</p><div id="email-recipient-list"></div><div class="email-add-row"><input type="email" id="email-recipient-new" placeholder="Add email address" aria-label="Add email address"><button class="secondary" id="email-recipient-add" type="button">Add recipient</button></div><div id="email-recipient-error"></div><div class="email-recipient-footer"><button class="secondary" id="email-recipient-cancel" type="button">Cancel</button><button class="primary" id="email-recipient-save" type="button">Save recipients</button></div></section>`;
+      overlay.innerHTML = `<section class="email-recipient-modal" role="dialog" aria-modal="true" aria-labelledby="email-recipient-title"><button class="email-modal-close" type="button" aria-label="Close">×</button><h2 id="email-recipient-title">Edit email recipients</h2><p>Choose the To, CC and BCC addresses used for GA1 expiry emails.</p><h3>To</h3><div id="email-recipient-list"></div><div class="email-add-row"><input type="email" id="email-recipient-new" placeholder="Add email address" aria-label="Add email address"><button class="secondary" id="email-recipient-add" type="button">Add recipient</button></div><div class="form-row"><label for="email-cc-recipients">CC</label><textarea id="email-cc-recipients" rows="2" placeholder="Add CC addresses, separated by commas" aria-describedby="email-cc-help">${esc(ccRecipients.join(', '))}</textarea><small id="email-cc-help">Optional. These recipients are copied on each email.</small></div><div class="form-row"><label for="email-bcc-recipients">BCC</label><textarea id="email-bcc-recipients" rows="2" placeholder="Add BCC addresses, separated by commas" aria-describedby="email-bcc-help">${esc(bccRecipients.join(', '))}</textarea><small id="email-bcc-help">Optional. These recipients are blind copied on each email.</small></div><div id="email-recipient-error"></div><div class="email-recipient-footer"><button class="secondary" id="email-recipient-cancel" type="button">Cancel</button><button class="primary" id="email-recipient-save" type="button">Save recipients</button></div></section>`;
       document.body.appendChild(overlay);
       const list = overlay.querySelector('#email-recipient-list');
       const errorBox = overlay.querySelector('#email-recipient-error');
+      const parseAddressList = value => String(value || '').split(/[\n,;]+/).map(address => address.trim().toLowerCase()).filter(Boolean);
+      const validAddressList = values => values.every(address => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(address));
       const drawDraft = () => {
         list.innerHTML = draft.map((address, index) => `<div class="email-recipient-row"><input type="email" value="${esc(address)}" data-recipient-index="${index}" aria-label="Recipient email ${index + 1}" required><button class="secondary" data-remove-recipient="${index}" type="button">Remove</button></div>`).join('');
       };
@@ -309,14 +317,18 @@
         syncDraft();
         const button = event.currentTarget;
         const addresses = normalize(draft);
-        if (addresses.length !== draft.length || [...list.querySelectorAll('input')].some(input => !input.checkValidity())) {
-          errorBox.innerHTML = '<p class="error">Check each email address and remove any duplicates.</p>'; return;
+        const ccAddresses = normalize(parseAddressList(overlay.querySelector('#email-cc-recipients').value));
+        const bccAddresses = normalize(parseAddressList(overlay.querySelector('#email-bcc-recipients').value));
+        if (addresses.length !== draft.length || [...list.querySelectorAll('input')].some(input => !input.checkValidity()) || !validAddressList(ccAddresses) || !validAddressList(bccAddresses)) {
+          errorBox.innerHTML = '<p class="error">Check each To, CC and BCC email address and remove any duplicates.</p>'; return;
         }
         button.disabled = true;
-        const result = await db.from('email_alert_settings').upsert({ id: 1, recipient_emails: addresses, recipient_email: addresses[0] || '', updated_by: profile.user_id, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        const result = await db.from('email_alert_settings').upsert({ id: 1, recipient_emails: addresses, recipient_email: addresses[0] || '', cc_emails: ccAddresses, bcc_emails: bccAddresses, updated_by: profile.user_id, updated_at: new Date().toISOString() }, { onConflict: 'id' });
         button.disabled = false;
         if (result.error) { errorBox.innerHTML = `<p class="error">${esc(result.error.message)}</p>`; return; }
         recipients = addresses;
+        ccRecipients = ccAddresses;
+        bccRecipients = bccAddresses;
         selectedRecipients = new Set(recipients);
         drawRecipients();
         status.textContent = '';
@@ -332,7 +344,7 @@
       if (!selected.length || !includedRows.length) return;
       sendButton.disabled = true;
       status.textContent = 'Preparing Outlook…';
-      try { await send(includedRows, selected, config, status); }
+      try { await send(includedRows, selected, ccRecipients, bccRecipients, config, status); }
       catch (error) { status.textContent = error.message || 'Could not send the email.'; }
       finally { updateSendButton(); }
     });

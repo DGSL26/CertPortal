@@ -32,7 +32,7 @@ async function warmAppData(){
 }
 async function loadOptionalAppData(userId){
   const jobs=[];
-  if(editor())jobs.push(boundedRequest(db.from('email_alert_settings').select('recipient_emails,recipient_email').eq('id',1).maybeSingle(),'Loading email settings'));
+  if(editor())jobs.push(boundedRequest(db.from('email_alert_settings').select('recipient_emails,recipient_email,cc_emails,bcc_emails').eq('id',1).maybeSingle(),'Loading email settings'));
   if(editor())jobs.push(boundedRequest(db.from('ga2_profiles').select('*'),'Loading GA2 forms'),boundedRequest(db.from('ga2_settings').select('*').eq('id',1).maybeSingle(),'Loading GA2 settings'));
   if(admin())jobs.push(boundedRequest(adminCall({action:'list'}).then(data=>({data})).catch(error=>({error})),'Loading user accounts'),boundedRequest(db.from('user_sites').select('user_id,site_id'),'Loading site access'));
   if(!jobs.length)return appDataCache;
