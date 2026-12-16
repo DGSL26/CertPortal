@@ -281,46 +281,63 @@
     }
 
     function openRecipientEditor() {
-      let draft = [...recipients];
+      const draft = { to: [...recipients], cc: [...ccRecipients], bcc: [...bccRecipients] };
+      let activeList = 'to';
+      let adding = false;
       const overlay = document.createElement('div');
       overlay.className = 'email-recipient-backdrop';
-      overlay.innerHTML = `<section class="email-recipient-modal" role="dialog" aria-modal="true" aria-labelledby="email-recipient-title"><button class="email-modal-close" type="button" aria-label="Close">×</button><h2 id="email-recipient-title">Edit email recipients</h2><p>Choose the To, CC and BCC addresses used for GA1 expiry emails.</p><h3>To</h3><div id="email-recipient-list"></div><div class="email-add-row"><input type="email" id="email-recipient-new" placeholder="Add email address" aria-label="Add email address"><button class="secondary" id="email-recipient-add" type="button">Add recipient</button></div><div class="form-row"><label for="email-cc-recipients">CC</label><textarea id="email-cc-recipients" rows="2" placeholder="Add CC addresses, separated by commas" aria-describedby="email-cc-help">${esc(ccRecipients.join(', '))}</textarea><small id="email-cc-help">Optional. These recipients are copied on each email.</small></div><div class="form-row"><label for="email-bcc-recipients">BCC</label><textarea id="email-bcc-recipients" rows="2" placeholder="Add BCC addresses, separated by commas" aria-describedby="email-bcc-help">${esc(bccRecipients.join(', '))}</textarea><small id="email-bcc-help">Optional. These recipients are blind copied on each email.</small></div><div id="email-recipient-error"></div><div class="email-recipient-footer"><button class="secondary" id="email-recipient-cancel" type="button">Cancel</button><button class="primary" id="email-recipient-save" type="button">Save recipients</button></div></section>`;
+      overlay.innerHTML = `<section class="email-recipient-modal email-recipient-editor" role="dialog" aria-modal="true" aria-labelledby="email-recipient-title"><button class="email-modal-close" type="button" aria-label="Close">×</button><h2 id="email-recipient-title">Edit email recipients</h2><div class="email-recipient-tabs" role="tablist" aria-label="Recipient type"><button type="button" role="tab" id="email-recipient-tab-to" aria-controls="email-recipient-panel" data-recipient-tab="to">Recipients <span data-recipient-count="to">0</span></button><button type="button" role="tab" id="email-recipient-tab-cc" aria-controls="email-recipient-panel" data-recipient-tab="cc">CC people <span data-recipient-count="cc">0</span></button><button type="button" role="tab" id="email-recipient-tab-bcc" aria-controls="email-recipient-panel" data-recipient-tab="bcc">BCC people <span data-recipient-count="bcc">0</span></button></div><div id="email-recipient-panel" role="tabpanel" aria-live="polite"></div><div id="email-recipient-error"></div><div class="email-recipient-footer"><button class="secondary" id="email-recipient-cancel" type="button">Close</button><button class="primary" id="email-recipient-save" type="button">Save recipients</button></div></section>`;
       document.body.appendChild(overlay);
-      const list = overlay.querySelector('#email-recipient-list');
       const errorBox = overlay.querySelector('#email-recipient-error');
-      const parseAddressList = value => String(value || '').split(/[\n,;]+/).map(address => address.trim().toLowerCase()).filter(Boolean);
       const validAddressList = values => values.every(address => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(address));
-      const drawDraft = () => {
-        list.innerHTML = draft.map((address, index) => `<div class="email-recipient-row"><input type="email" value="${esc(address)}" data-recipient-index="${index}" aria-label="Recipient email ${index + 1}" required><button class="secondary" data-remove-recipient="${index}" type="button">Remove</button></div>`).join('');
+      const drawDraft = (focusInput = false) => {
+        overlay.querySelectorAll('[data-recipient-tab]').forEach(tab => {
+          const selected = tab.dataset.recipientTab === activeList;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        });
+        overlay.querySelectorAll('[data-recipient-count]').forEach(count => { count.textContent = draft[count.dataset.recipientCount].length; });
+        const titles = { to: ['Recipients', "Each recipient receives the selected site's summary."], cc: ['CC people', 'These people are copied on each email.'], bcc: ['BCC people', 'These people are blind copied on each email.'] };
+        const [title, description] = titles[activeList];
+        const people = draft[activeList];
+        const panel = overlay.querySelector('#email-recipient-panel');
+        overlay.querySelector(`[data-recipient-tab="${activeList}"]`)?.setAttribute('aria-selected', 'true');
+        panel.setAttribute('aria-labelledby', `email-recipient-tab-${activeList}`);
+        panel.innerHTML = `<h3 id="email-recipient-panel-heading">${title}</h3><p class="email-recipient-panel-note">${description}</p><button class="email-recipient-add-toggle" type="button" id="email-recipient-add-toggle"><span aria-hidden="true">+</span> Add recipient</button>${adding ? `<div class="email-recipient-add-form"><input type="email" id="email-recipient-new" placeholder="name@example.com" aria-label="Add ${title.toLowerCase()} email address" required><button class="primary" id="email-recipient-add" type="button">Add</button><button class="secondary" id="email-recipient-add-cancel" type="button">Cancel</button></div>` : ''}<div class="email-recipient-list">${people.length ? people.map((address, index) => `<div class="email-recipient-row"><span>${esc(address)}</span><button class="secondary" data-remove-recipient="${index}" type="button">Remove</button></div>`).join('') : `<p class="email-recipient-empty">No ${activeList === 'to' ? 'recipients' : `${activeList.toUpperCase()} people`} added yet.</p>`}</div>`;
+        if (focusInput) panel.querySelector('#email-recipient-new')?.focus();
       };
-      const syncDraft = () => { draft = [...list.querySelectorAll('[data-recipient-index]')].map(input => input.value.trim().toLowerCase()); };
       const close = () => overlay.remove();
       drawDraft();
       overlay.querySelector('.email-modal-close').addEventListener('click', close);
       overlay.querySelector('#email-recipient-cancel').addEventListener('click', close);
       overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
       overlay.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-      overlay.querySelector('#email-recipient-add').addEventListener('click', () => {
-        syncDraft();
-        const input = overlay.querySelector('#email-recipient-new');
-        const value = input.value.trim().toLowerCase();
-        if (!input.checkValidity() || !value) { errorBox.innerHTML = '<p class="error">Enter a valid email address first.</p>'; input.focus(); return; }
-        if (draft.includes(value)) { errorBox.innerHTML = '<p class="error">That email address is already in the list.</p>'; return; }
-        draft.push(value); input.value = ''; errorBox.innerHTML = ''; drawDraft();
-      });
       overlay.addEventListener('click', event => {
+        const tab = event.target.closest('[data-recipient-tab]');
+        if (tab) { activeList = tab.dataset.recipientTab; adding = false; errorBox.innerHTML = ''; drawDraft(); return; }
+        if (event.target.closest('#email-recipient-add-toggle')) { adding = true; drawDraft(true); return; }
+        if (event.target.closest('#email-recipient-add-cancel')) { adding = false; errorBox.innerHTML = ''; drawDraft(); return; }
+        if (event.target.closest('#email-recipient-add')) {
+          const input = overlay.querySelector('#email-recipient-new');
+          const value = input.value.trim().toLowerCase();
+          if (!input.checkValidity() || !value) { errorBox.innerHTML = '<p class="error">Enter a valid email address first.</p>'; input.focus(); return; }
+          if (draft[activeList].includes(value)) { errorBox.innerHTML = '<p class="error">That email address is already in this list.</p>'; return; }
+          draft[activeList].push(value); adding = false; errorBox.innerHTML = ''; drawDraft(); return;
+        }
         const button = event.target.closest('[data-remove-recipient]');
         if (!button) return;
-        syncDraft(); draft.splice(Number(button.dataset.removeRecipient), 1); drawDraft(); errorBox.innerHTML = '';
+        draft[activeList].splice(Number(button.dataset.removeRecipient), 1); drawDraft(); errorBox.innerHTML = '';
       });
       overlay.querySelector('#email-recipient-save').addEventListener('click', async event => {
-        syncDraft();
         const button = event.currentTarget;
-        const addresses = normalize(draft);
-        const ccAddresses = normalize(parseAddressList(overlay.querySelector('#email-cc-recipients').value));
-        const bccAddresses = normalize(parseAddressList(overlay.querySelector('#email-bcc-recipients').value));
-        if (addresses.length !== draft.length || [...list.querySelectorAll('input')].some(input => !input.checkValidity()) || !validAddressList(ccAddresses) || !validAddressList(bccAddresses)) {
-          errorBox.innerHTML = '<p class="error">Check each To, CC and BCC email address and remove any duplicates.</p>'; return;
+        if (overlay.querySelector('#email-recipient-new')?.value.trim()) {
+          errorBox.innerHTML = '<p class="error">Tap Add to include the address you entered before saving.</p>'; return;
+        }
+        const addresses = normalize(draft.to);
+        const ccAddresses = normalize(draft.cc);
+        const bccAddresses = normalize(draft.bcc);
+        if (addresses.length !== draft.to.length || ccAddresses.length !== draft.cc.length || bccAddresses.length !== draft.bcc.length || !validAddressList([...addresses, ...ccAddresses, ...bccAddresses])) {
+          errorBox.innerHTML = '<p class="error">Check each email address and remove any duplicates.</p>'; return;
         }
         button.disabled = true;
         const result = await db.from('email_alert_settings').upsert({ id: 1, recipient_emails: addresses, recipient_email: addresses[0] || '', cc_emails: ccAddresses, bcc_emails: bccAddresses, updated_by: profile.user_id, updated_at: new Date().toISOString() }, { onConflict: 'id' });
@@ -334,7 +351,6 @@
         status.textContent = '';
         close();
       });
-      overlay.querySelector('#email-recipient-new').focus();
     }
 
     if (canAdmin) document.getElementById('email-alert-edit-recipients').addEventListener('click', openRecipientEditor);
