@@ -490,7 +490,7 @@ body{min-height:100vh;min-height:100dvh;}
 .download-site-choice{display:grid;grid-template-columns:34px minmax(0,1fr) 18px;align-items:center;gap:11px;width:100%;min-height:58px;padding:8px 12px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:#fff!important;color:var(--ink)!important;text-align:left;cursor:pointer}
 .download-site-choice:hover{border-color:#9bb8a1!important;background:#f4f8f4!important}
 .download-site-all{border-color:#a9c5ae!important;background:#f6faf6!important}
-.download-site-choice-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#edf5ee;color:var(--green-800);font-size:21px}.download-site-choice-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.download-site-choice-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#edf5ee;color:var(--green-800);font-size:21px}.download-site-choice-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.download-site-choice-all-icon svg{width:22px;height:22px;stroke-width:1.45}.download-site-choice-all-icon .pin-front{fill:#edf5ee;stroke:currentColor;stroke-width:1.55}.download-site-choice-all-icon .pin-front-hole{fill:#edf5ee;stroke:currentColor;stroke-width:1.4}
 .download-site-choice>span:nth-child(2){display:flex;min-width:0;flex-direction:column;gap:2px}
 .download-site-choice strong{overflow-wrap:anywhere;color:var(--green-900);font-size:15px}
 .download-site-choice small{color:var(--muted);font-size:12px;font-weight:400}
