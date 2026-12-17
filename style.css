@@ -504,7 +504,7 @@ body{min-height:100vh;min-height:100dvh;}
 .ga2-manual-update-modal h2{margin:0;color:var(--green-900);font-size:23px}
 .ga2-manual-update-modal header p{margin:5px 0 0;color:var(--muted);font-size:14px}
 .ga2-manual-update-modal>label{margin:0;color:var(--green-900);font-size:14px;font-weight:700}
-.ga2-manual-update-modal input[type=date]{width:100%;min-height:44px;margin:0}
+.ga2-manual-update-week-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ga2-manual-update-week-field{display:flex;min-width:0;flex-direction:column;gap:6px}.ga2-manual-update-week-field label{margin:0;color:var(--green-900);font-size:14px;font-weight:700}.ga2-manual-update-week-fields select{width:100%;min-height:44px;margin:0}.ga2-manual-update-monday{margin:0;color:var(--green-900);font-size:14px}.ga2-manual-update-monday strong{font-weight:700}
 .ga2-manual-update-note{margin:0;padding:11px 12px;border-radius:8px;background:#f3f6f3;color:var(--muted);font-size:13px;line-height:1.45}
 .ga2-manual-update-status{min-height:0;color:var(--muted);font-size:14px}
 .ga2-manual-update-status:empty{display:none}
@@ -513,7 +513,7 @@ body{min-height:100vh;min-height:100dvh;}
 .ga2-manual-update-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:3px}
 .ga2-manual-update-actions button{min-height:42px}
 .ga2-manual-update-close{display:grid;place-items:center;flex:0 0 38px;width:38px;min-height:38px;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;background:#fff!important;color:var(--green-900)!important;font-size:23px;line-height:1}
-@media(max-width:700px){.ga2-manual-update-backdrop{padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}.ga2-manual-update-modal{width:100%;max-height:84vh;padding:19px 16px;border-radius:14px}.ga2-manual-update-modal h2{font-size:21px}.ga2-manual-update-actions{flex-direction:column}.ga2-manual-update-actions button{width:100%}}
+@media(max-width:700px){.ga2-manual-update-week-fields{grid-template-columns:1fr 1fr}.ga2-manual-update-backdrop{padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}.ga2-manual-update-modal{width:100%;max-height:84vh;padding:19px 16px;border-radius:14px}.ga2-manual-update-modal h2{font-size:21px}.ga2-manual-update-actions{flex-direction:column}.ga2-manual-update-actions button{width:100%}}
 /* Match the GA2 date action to the adjacent folder download button. */
 .downloads-folder-button,.downloads-update-button{box-sizing:border-box;width:172px;min-width:172px;height:44px;min-height:44px;justify-content:center}
 @media(max-width:700px){.downloads-folder-button,.downloads-update-button{width:165px;min-width:165px;height:34px;min-height:34px}}
