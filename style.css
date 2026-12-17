@@ -532,3 +532,22 @@ body{min-height:100vh;min-height:100dvh;}
 .ga2-reminder-notice.ga2-reminder-attention{animation:ga2-reminder-attention-pulse 3.2s ease-in-out}
 @keyframes ga2-reminder-attention-pulse{0%,100%{box-shadow:0 0 0 0 rgba(163,230,53,0);border-color:#c7e88f}18%,42%,66%{box-shadow:0 0 0 4px rgba(163,230,53,.28);border-color:#a3e635;background:#f8ffed}30%,54%,78%{box-shadow:0 0 0 1px rgba(163,230,53,.12);border-color:#b8df79}}
 @media(prefers-reduced-motion:reduce){.ga2-reminder-notice.ga2-reminder-attention{animation:none;outline:2px solid #a3e635;outline-offset:2px}}
+
+/* Downloads refresh: unified weekly action buttons and tidy row rhythm. */
+.downloads-section{margin:0;padding:0}
+.downloads-section-heading{margin:0;padding:0 0 10px}
+.downloads-section-heading h2{font-size:21px;font-weight:700}
+.downloads-row{min-height:62px;padding:9px 12px;gap:14px}
+.downloads-row-name{font-size:15px;line-height:1.25}
+.downloads-row-description{font-size:14px;line-height:1.35}
+.downloads-weekly-section{margin-top:22px;padding-top:16px}
+.downloads-weekly-section .downloads-row{grid-template-columns:32px minmax(160px,.9fr) minmax(170px,1.1fr) 172px}
+.downloads-weekly-action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:172px;min-width:172px;height:44px;min-height:44px;margin:0;padding:0 12px!important;border-radius:8px!important;font:700 15px/1.1 Arial,Helvetica,sans-serif!important;white-space:nowrap}
+.downloads-weekly-action svg{display:block;flex:0 0 17px;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.downloads-folder-button{background:var(--green-700)!important;color:#fff!important}
+.downloads-folder-button:hover{background:var(--green-900)!important}
+.downloads-update-button{background:#e8eee8!important;color:var(--green-900)!important;border:1px solid #cbd6cc!important}
+.downloads-update-button:hover{background:#dce8dc!important}
+@media(max-width:700px){.downloads-section-heading{padding-bottom:8px}.downloads-section-heading h2{font-size:17px}.downloads-row{min-height:58px;padding:8px 2px;gap:7px}.downloads-row-name{font-size:13px}.downloads-row-description{font-size:11px}.downloads-weekly-section{margin-top:16px;padding-top:12px}.downloads-weekly-section .downloads-row{grid-template-columns:22px minmax(0,1fr) 154px}.downloads-weekly-action{width:154px;min-width:154px;height:40px;min-height:40px;padding:0 7px!important;font-size:13px!important;gap:6px}.downloads-weekly-action svg{flex-basis:16px;width:16px;height:16px}}
+/* Keep both weekly actions aligned in the phone row as well. */
+@media(max-width:700px){.downloads-weekly-section .downloads-folder-button,.downloads-weekly-section .downloads-update-button{grid-column:3;grid-row:1/3}}
