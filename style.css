@@ -528,3 +528,7 @@ body{min-height:100vh;min-height:100dvh;}
 .ga2-reminder-notice p strong{color:#193b21}
 .ga2-reminder-notice button{flex:0 0 auto;min-height:36px;padding:7px 13px}
 @media(max-width:700px){.ga2-reminder-notice{align-items:flex-start;gap:10px;padding:11px}.ga2-reminder-notice p{font-size:14px}.ga2-reminder-notice button{min-height:34px;padding:6px 10px}}
+/* Briefly draw attention to the weekly reminder whenever Downloads is opened. */
+.ga2-reminder-notice.ga2-reminder-attention{animation:ga2-reminder-attention-pulse 3.2s ease-in-out}
+@keyframes ga2-reminder-attention-pulse{0%,100%{box-shadow:0 0 0 0 rgba(163,230,53,0);border-color:#c7e88f}18%,42%,66%{box-shadow:0 0 0 4px rgba(163,230,53,.28);border-color:#a3e635;background:#f8ffed}30%,54%,78%{box-shadow:0 0 0 1px rgba(163,230,53,.12);border-color:#b8df79}}
+@media(prefers-reduced-motion:reduce){.ga2-reminder-notice.ga2-reminder-attention{animation:none;outline:2px solid #a3e635;outline-offset:2px}}
