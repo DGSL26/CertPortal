@@ -490,7 +490,7 @@ body{min-height:100vh;min-height:100dvh;}
 .download-site-choice{display:grid;grid-template-columns:34px minmax(0,1fr) 18px;align-items:center;gap:11px;width:100%;min-height:58px;padding:8px 12px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:#fff!important;color:var(--ink)!important;text-align:left;cursor:pointer}
 .download-site-choice:hover{border-color:#9bb8a1!important;background:#f4f8f4!important}
 .download-site-all{border-color:#a9c5ae!important;background:#f6faf6!important}
-.download-site-choice-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#edf5ee;color:var(--green-800);font-size:21px}.download-site-choice-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.download-site-choice-all-icon svg{width:22px;height:22px;stroke-width:1.45}.download-site-choice-all-icon .pin-front{fill:#edf5ee;stroke:currentColor;stroke-width:1.55}.download-site-choice-all-icon .pin-front-hole{fill:#edf5ee;stroke:currentColor;stroke-width:1.4}
+.download-site-choice-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#edf5ee;color:var(--green-800);font-size:21px}.download-site-choice-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.download-site-choice-all-icon svg{width:22px;height:22px;stroke-width:1.45}.download-site-choice-all-icon .pin-back{fill:#edf5ee;stroke:currentColor;stroke-width:1.4}.download-site-choice-all-icon .pin-front{fill:#edf5ee;stroke:currentColor;stroke-width:1.55}.download-site-choice-all-icon .pin-front-hole{fill:#edf5ee;stroke:currentColor;stroke-width:1.4}
 .download-site-choice>span:nth-child(2){display:flex;min-width:0;flex-direction:column;gap:2px}
 .download-site-choice strong{overflow-wrap:anywhere;color:var(--green-900);font-size:15px}
 .download-site-choice small{color:var(--muted);font-size:12px;font-weight:400}
@@ -516,4 +516,15 @@ body{min-height:100vh;min-height:100dvh;}
 @media(max-width:700px){.ga2-manual-update-week-fields{grid-template-columns:1fr 1fr}.ga2-manual-update-backdrop{padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}.ga2-manual-update-modal{width:100%;max-height:84vh;padding:19px 16px;border-radius:14px}.ga2-manual-update-modal h2{font-size:21px}.ga2-manual-update-actions{flex-direction:column}.ga2-manual-update-actions button{width:100%}}
 /* Match the GA2 date action to the adjacent folder download button. */
 .downloads-folder-button,.downloads-update-button{box-sizing:border-box;width:172px;min-width:172px;height:44px;min-height:44px;justify-content:center}
-@media(max-width:700px){.downloads-folder-button,.downloads-update-button{width:165px;min-width:165px;height:34px;min-height:34px}}
+@media(max-width:700px){.downloads-folder-button,.downloads-update-button{width:165px;min-width:165px;height:34px;min-height:34px}}/* Weekly GA2 reminder: a persistent, lime-green notice with matching tab indicator. */
+.ga2-reminder-nav-dot,.ga2-reminder-message-dot{display:inline-block;width:11px;height:11px;flex:0 0 11px;border-radius:50%;background:#a3e635;box-shadow:0 0 0 2px var(--green-900)}
+.nav a[href="#/downloads"]{position:relative}
+.nav a[href="#/downloads"]>.ga2-reminder-nav-dot{position:absolute;top:7px;right:7px;width:10px;height:10px;box-shadow:0 0 0 2px var(--green-900)}
+.mobile-nav-icon{position:relative}
+.mobile-nav-icon>.ga2-reminder-nav-dot{position:absolute;top:-3px;right:-5px;width:9px;height:9px;box-shadow:0 0 0 2px #f4f7f4}
+.ga2-reminder-notice{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px;border:1px solid #c7e88f;border-left:4px solid #a3e635;border-radius:9px;background:#f4fbe8;color:#28451a}
+.ga2-reminder-message-dot{box-shadow:0 0 0 3px #e6f5c8}
+.ga2-reminder-notice p{flex:1;margin:0;font-size:15px;line-height:1.4}
+.ga2-reminder-notice p strong{color:#193b21}
+.ga2-reminder-notice button{flex:0 0 auto;min-height:36px;padding:7px 13px}
+@media(max-width:700px){.ga2-reminder-notice{align-items:flex-start;gap:10px;padding:11px}.ga2-reminder-notice p{font-size:14px}.ga2-reminder-notice button{min-height:34px;padding:6px 10px}}
