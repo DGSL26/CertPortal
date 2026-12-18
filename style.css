@@ -566,3 +566,5 @@ body{min-height:100vh;min-height:100dvh;}
 .email-copy-recipient-group .email-recipient-choice{padding:9px 3px}
 .email-copy-recipient-group .email-recipient-empty{margin:0;padding:12px 2px;font-size:13px}
 @media(max-width:700px){.email-copy-recipient-groups{grid-template-columns:1fr;gap:10px;margin-top:12px;padding-top:12px}.email-copy-recipient-group{padding:0 10px 5px}}
+
+.email-selection-safety-note{margin:10px 0 2px;color:var(--muted);font-size:13px;line-height:1.4}
