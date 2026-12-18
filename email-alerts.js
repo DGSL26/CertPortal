@@ -70,11 +70,11 @@
     return btoa(binary);
   }
 
-  async function send(rows, recipients, ccRecipients, bccRecipients, config, status) {
+  async function send(rows, recipients, ccRecipients, bccRecipients, siteSubject, config, status) {
     const { accessToken, sender } = await getAccessToken(config, status);
     const signatureLogo = await signatureLogoBase64();
     const message = {
-      subject: `GA1 expiry alert – ${rows.length} item${rows.length === 1 ? '' : 's'} – ${new Date().toLocaleDateString('en-IE')}`,
+      subject: `GA1 Expiry Notice - ${siteSubject}`,
       body: { contentType: 'HTML', content: emailHtml(rows, window.GA1_UTILS.escapeHtml) },
       toRecipients: recipients.map(address => ({ emailAddress: { address } })),
       attachments: [{
@@ -388,7 +388,15 @@
       if (!selected.length || !includedRows.length) return;
       sendButton.disabled = true;
       status.textContent = 'Preparing Outlook…';
-      try { await send(includedRows, selected, selectedCc, selectedBcc, config, status); }
+      try {
+        const selectedSiteRecords = sites.filter(site => selectedSites.has(String(site.id)));
+        const siteSubject = selectedSiteRecords.length === 1
+          ? selectedSiteRecords[0].name
+          : selectedSiteRecords.length === sites.length
+            ? 'All Sites'
+            : 'Multiple Sites';
+        await send(includedRows, selected, selectedCc, selectedBcc, siteSubject, config, status);
+      }
       catch (error) { status.textContent = error.message || 'Could not send the email.'; }
       finally { updateSendButton(); }
     });
