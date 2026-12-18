@@ -48,9 +48,7 @@
   }
 
   function emailHtml(rows, esc) {
-    const intro = rows.length === 1
-      ? 'The following 1 equipment certificate has expired or is due to expire within 30 days.'
-      : `The following ${rows.length} equipment certificates have expired or are due to expire within 30 days.`;
+    const intro = 'The following GA1 certificates have expired or are due to expire within 30 days.';
     const bodyRows = rows.map(({ machine: m, info }) => {
       const color = info.alert === 'red' ? '#b42331' : '#9a6500';
       const label = info.alert === 'red' ? 'Expired' : 'Due within 30 days';
