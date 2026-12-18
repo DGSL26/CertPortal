@@ -114,7 +114,7 @@
     const { db, profile, config, shell, esc, dateInfo, canAdmin, preloaded, dataReady } = deps;
     shell(`<main class="card container">
       <div class="page-title email-alert-page-title"><div><h1>Email Certs</h1><p>Expired and due-soon GA1 certificates</p></div>${canAdmin ? '<button class="secondary" id="email-alert-edit-recipients" type="button">Edit Recipients</button>' : ''}</div>
-      <section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">1</span><h2 id="email-recipient-list-title">Select recipients</h2><span class="email-selection-count" id="email-recipient-selection-count"></span></div><button class="email-bulk-toggle" id="email-recipient-select-all" type="button">Select all</button></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div></section>
+      <section class="email-recipient-selection" aria-labelledby="email-recipient-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">1</span><h2 id="email-recipient-list-title">Select recipients</h2><span class="email-selection-count" id="email-recipient-selection-count"></span></div><button class="email-bulk-toggle" id="email-recipient-select-all" type="button">Select all</button></div><div id="email-alert-recipients"><p class="version">Loading recipients…</p></div><div class="email-copy-recipient-groups"><section class="email-copy-recipient-group" aria-labelledby="email-cc-title"><div class="email-copy-recipient-heading"><h3 id="email-cc-title">CC <span>Optional</span></h3><button class="email-bulk-toggle" id="email-cc-select-all" type="button">Select all</button></div><div id="email-alert-cc-recipients"><p class="version">Loading CC recipients…</p></div></section><section class="email-copy-recipient-group" aria-labelledby="email-bcc-title"><div class="email-copy-recipient-heading"><h3 id="email-bcc-title">BCC <span>Optional</span></h3><button class="email-bulk-toggle" id="email-bcc-select-all" type="button">Select all</button></div><div id="email-alert-bcc-recipients"><p class="version">Loading BCC recipients…</p></div></section></div></section>
       <section class="email-site-selection" aria-labelledby="email-site-list-title"><div class="email-selection-heading"><div class="email-selection-title"><span class="email-step-number" aria-hidden="true">2</span><h2 id="email-site-list-title">Select sites</h2><span class="email-selection-count" id="email-site-selection-count"></span></div><button class="email-bulk-toggle" id="email-site-select-all" type="button">Select all</button></div><div id="email-alert-sites"><p class="version">Loading sites…</p></div></section>
       <div class="email-alert-metrics" aria-label="GA1 counts for selected sites"><div class="email-alert-metric"><span>GA1s included</span><strong id="email-alert-total">0</strong></div><div class="email-alert-metric expired"><span>Expired</span><strong id="email-alert-expired">0</strong></div><div class="email-alert-metric due"><span>Due within 30 days</span><strong id="email-alert-soon">0</strong></div><p class="email-alert-metrics-note">Counts update based on selected sites.</p></div>
       <div class="email-alert-heading"><h2>Included GA1s</h2></div><div class="table-wrap"><table class="email-alert-table"><thead><tr><th>Plant S/N</th><th>Plant</th><th>Location</th><th>Operator</th><th>Expiry date</th><th>Status</th><th>GA1</th></tr></thead><tbody id="email-alert-rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
@@ -124,6 +124,8 @@
     const status = document.getElementById('email-alert-status');
     const tableBody = document.getElementById('email-alert-rows');
     const recipientList = document.getElementById('email-alert-recipients');
+    const ccRecipientList = document.getElementById('email-alert-cc-recipients');
+    const bccRecipientList = document.getElementById('email-alert-bcc-recipients');
     const siteList = document.getElementById('email-alert-sites');
     const selectionCount = document.getElementById('email-recipient-selection-count');
     const siteSelectionCount = document.getElementById('email-site-selection-count');
@@ -135,6 +137,8 @@
     let bccRecipients = [];
     let sites = [];
     let selectedRecipients = new Set();
+    let selectedCcRecipients = new Set();
+    let selectedBccRecipients = new Set();
     let selectedSites = new Set();
 
     loadSettingsAndRows();
@@ -157,7 +161,10 @@
         ccRecipients = normalize(saved.data?.cc_emails || []);
         bccRecipients = normalize(saved.data?.bcc_emails || []);
         selectedRecipients = new Set();
+        selectedCcRecipients = new Set();
+        selectedBccRecipients = new Set();
         drawRecipients();
+        drawCopyRecipients();
         drawSites();
         rows = loadedRows;
         drawRows();
@@ -180,6 +187,8 @@
       selectionCount.textContent = recipients.length ? `${selectedRecipients.size} of ${recipients.length} selected` : '';
       siteSelectionCount.textContent = sites.length ? `${selectedSites.size} of ${sites.length} selected` : '';
       updateBulkButton('email-recipient-select-all', selectedRecipients.size, recipients.length);
+      updateBulkButton('email-cc-select-all', selectedCcRecipients.size, ccRecipients.length);
+      updateBulkButton('email-bcc-select-all', selectedBccRecipients.size, bccRecipients.length);
       updateBulkButton('email-site-select-all', selectedSites.size, sites.length);
     }
 
@@ -223,6 +232,23 @@
       updateSendButton();
     }
 
+    function drawCopyRecipients() {
+      drawCopyRecipientList('cc', ccRecipients, selectedCcRecipients, ccRecipientList);
+      drawCopyRecipientList('bcc', bccRecipients, selectedBccRecipients, bccRecipientList);
+      updateBulkButton('email-cc-select-all', selectedCcRecipients.size, ccRecipients.length);
+      updateBulkButton('email-bcc-select-all', selectedBccRecipients.size, bccRecipients.length);
+    }
+
+    function drawCopyRecipientList(type, addresses, selected, listNode) {
+      const label = type.toUpperCase();
+      if (!addresses.length) {
+        listNode.innerHTML = '<p class="email-recipient-empty">No saved '+label+' recipients. Use Edit Recipients to add them.</p>';
+        return;
+      }
+      listNode.innerHTML = '<div class="email-recipient-checks" role="group" aria-label="Choose '+label+' recipients for this email">'+addresses.map((address,index)=>'<label class="email-recipient-choice"><input type="checkbox" data-select-copy="'+type+'" value="'+esc(address)+'" '+(selected.has(address)?'checked':'')+'><span>'+esc(address)+'</span></label>').join('')+'</div>';
+      listNode.querySelectorAll('[data-select-copy]').forEach(input=>input.addEventListener('change',event=>{const target=type==='cc'?selectedCcRecipients:selectedBccRecipients;if(event.currentTarget.checked)target.add(event.currentTarget.value);else target.delete(event.currentTarget.value);updateSendButton();}));
+    }
+
     function updateBulkButton(id, selectedCount, totalCount) {
       const button = document.getElementById(id);
       if (!button) return;
@@ -239,12 +265,17 @@
       selectedRecipients = selectedRecipients.size === recipients.length ? new Set() : new Set(recipients);
       drawRecipients();
     });
+    document.getElementById('email-cc-select-all').addEventListener('click',()=>{selectedCcRecipients=selectedCcRecipients.size===ccRecipients.length?new Set():new Set(ccRecipients);drawCopyRecipients();});
+    document.getElementById('email-bcc-select-all').addEventListener('click',()=>{selectedBccRecipients=selectedBccRecipients.size===bccRecipients.length?new Set():new Set(bccRecipients);drawCopyRecipients();});
 
     document.querySelector('main').addEventListener('email-alerts:activate', () => {
       selectedRecipients = new Set();
+      selectedCcRecipients = new Set();
+      selectedBccRecipients = new Set();
       selectedSites = new Set();
       status.textContent = '';
       drawRecipients();
+      drawCopyRecipients();
       drawSites();
       drawRows();
     });
@@ -347,7 +378,10 @@
         ccRecipients = ccAddresses;
         bccRecipients = bccAddresses;
         selectedRecipients = new Set(recipients);
+        selectedCcRecipients = new Set([...selectedCcRecipients].filter(address => ccRecipients.includes(address)));
+        selectedBccRecipients = new Set([...selectedBccRecipients].filter(address => bccRecipients.includes(address)));
         drawRecipients();
+        drawCopyRecipients();
         status.textContent = '';
         close();
       });
@@ -356,11 +390,13 @@
     if (canAdmin) document.getElementById('email-alert-edit-recipients').addEventListener('click', openRecipientEditor);
     sendButton.addEventListener('click', async () => {
       const selected = recipients.filter(address => selectedRecipients.has(address));
+      const selectedCc = ccRecipients.filter(address => selectedCcRecipients.has(address));
+      const selectedBcc = bccRecipients.filter(address => selectedBccRecipients.has(address));
       const includedRows = selectedRows();
       if (!selected.length || !includedRows.length) return;
       sendButton.disabled = true;
       status.textContent = 'Preparing Outlook…';
-      try { await send(includedRows, selected, ccRecipients, bccRecipients, config, status); }
+      try { await send(includedRows, selected, selectedCc, selectedBcc, config, status); }
       catch (error) { status.textContent = error.message || 'Could not send the email.'; }
       finally { updateSendButton(); }
     });
